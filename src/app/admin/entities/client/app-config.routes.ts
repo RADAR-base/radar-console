@@ -1,5 +1,5 @@
 import {Routes} from "@angular/router";
-import {ClientResolver} from "./services/client.resolver";
+import {CLIENT_FROM_LIST, ClientResolver} from "./services/client.resolver";
 import {ClientsSelectPageComponent} from './pages/clients-select-page/clients-select-page.component';
 import {ClientFullListResolver} from './services/client-full-list.resolver';
 
@@ -16,6 +16,7 @@ export const appConfigRoutes: Routes = [
         resolve: {
           client: ClientResolver,
         },
+        data: {[CLIENT_FROM_LIST]: true},
         children: [
           {
             path: '',
