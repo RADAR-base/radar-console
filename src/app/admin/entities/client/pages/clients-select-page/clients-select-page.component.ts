@@ -39,7 +39,7 @@ export class ClientsSelectPageComponent implements OnInit {
   scope = this.activatedRoute.snapshot.data['scope'];
 
   form = new FormGroup({
-    client: new FormControl(this.activatedRoute.firstChild?.snapshot.params['id'])
+    client: new FormControl(this.activatedRoute.firstChild?.snapshot.params['clientId'])
   })
 
   ngOnInit(): void {
