@@ -20,7 +20,6 @@ import {requiredField} from '../../../../../shared/utils/signal-form-validators'
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {PermissionStore} from '../../services/permission.store';
 import {form, FormField} from '@angular/forms/signals';
-import {JsonPipe} from '@angular/common';
 import {
   InputFormFieldComponent
 } from '../../../../../shared/components/app-form-fields/input-form-field/input-form-field.component';
@@ -48,7 +47,6 @@ export interface StoredPermissionDialog {
     MatIcon,
     MatProgressSpinner,
     ErrorMessageBoxComponent,
-    JsonPipe,
     InputFormFieldComponent,
   ]
 })

@@ -13,7 +13,7 @@ import {AppSubject} from "../../models/subject";
 import {AppClient, RadarPairInfo} from "../../../client/models/client";
 import {QrCodeComponent} from "ng-qrcode";
 import {TranslatePipe} from "@ngx-translate/core";
-import {DatePipe, JsonPipe} from "@angular/common";
+import {DatePipe} from "@angular/common";
 import {MatButton, MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
@@ -63,9 +63,7 @@ export interface StoredPairAppDialog {
     DurationPipe,
     ErrorMessageBoxComponent,
     MatDialogTitle,
-    FormField,
-    JsonPipe
-  ]
+    FormField]
 })
 export class SubjectDialogPairAppComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly SubjectDialogMode = SubjectDialogMode;

@@ -35,7 +35,6 @@ import {
 } from '../../../../../shared/utils/signal-form-validators';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {getLastSegment} from '../../../../shared/utils/route.util';
-import {JsonPipe} from '@angular/common';
 import {
   InputFormFieldComponent
 } from '../../../../../shared/components/app-form-fields/input-form-field/input-form-field.component';
@@ -83,7 +82,6 @@ export interface StoredProjectDialog {
     MatIcon,
     MatProgressSpinner,
     SearchableMultiSelectComponent,
-    JsonPipe,
     InputFormFieldComponent,
     TextareaFormFieldComponent,
     DateFormFieldComponent,

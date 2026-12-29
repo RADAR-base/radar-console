@@ -18,7 +18,6 @@ import {ErrorMessageBoxComponent} from '../../../../../shared/components/message
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {SubjectStore} from '../../services/subject.store';
 import {Router} from '@angular/router';
-import {JsonPipe} from '@angular/common';
 import {getLastSegment} from '../../../../shared/utils/route.util';
 
 @Component({
@@ -32,9 +31,7 @@ import {getLastSegment} from '../../../../shared/utils/route.util';
     MatProgressSpinner,
     SubjectDetailsComponent,
     ErrorMessageBoxComponent,
-    MatDialogTitle,
-    JsonPipe
-  ]
+    MatDialogTitle]
 })
 export class SubjectDialogDiscontinueComponent implements AfterViewInit {
   protected readonly SubjectDialogMode = SubjectDialogMode;

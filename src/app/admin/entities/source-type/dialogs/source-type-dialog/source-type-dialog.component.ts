@@ -20,7 +20,6 @@ import {MatIcon} from '@angular/material/icon';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import {longTextField, normalTextField, requiredField} from '../../../../../shared/utils/signal-form-validators';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
-import {JsonPipe} from '@angular/common';
 import {getLastSegment} from '../../../../shared/utils/route.util';
 import {
   InputFormFieldComponent
@@ -66,7 +65,6 @@ export interface StoredSourceTypeDialog {
     MatButton,
     MatIcon,
     MatProgressSpinner,
-    JsonPipe,
     InputFormFieldComponent,
     TextareaFormFieldComponent,
     SelectFormFieldComponent

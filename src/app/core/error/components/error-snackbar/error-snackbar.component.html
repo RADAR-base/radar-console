@@ -1,7 +1,7 @@
 <div class="flex justify-between whitespace-pre-wrap text-base">
   <div>
     @for (error of data; track error) {
-      <p>{{ error | translate }}</p>
+      <p>{{ error | errorMessage }}</p>
     }
   </div>
   <button class="" mat-icon-button (click)="close()">

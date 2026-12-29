@@ -20,7 +20,6 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {DialogMode} from '../../../../shared/enums/dialog';
 import {AppSourceType, SourceTypeDto} from '../../../source-type/models/source-type';
 import {SourceDataConfigService} from '../../services/source-data-config.service';
-import {JsonPipe} from '@angular/common';
 import {ErrorMessageBoxComponent} from '../../../../../shared/components/message-box/error-message-box.component';
 import {LocaleService} from '../../../../../core/locale/services/locale.service';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -70,7 +69,6 @@ export interface StoredSourceDataDialog {
     ErrorMessageBoxComponent,
     MatDialogTitle,
     MatDialogActions,
-    JsonPipe,
     MatIcon,
     MatProgressSpinner,
     MatButton,

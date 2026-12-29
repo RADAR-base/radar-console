@@ -23,7 +23,6 @@ import {ConfigStore} from '../../services/config.store';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {form} from '@angular/forms/signals';
 import {requiredField} from '../../../../../shared/utils/signal-form-validators';
-import {JsonPipe} from '@angular/common';
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
@@ -53,7 +52,6 @@ export interface StoredConfigDialog {
     TranslatePipe,
     ErrorMessageBoxComponent,
     MatDialogTitle,
-    JsonPipe,
     MatButton,
     MatDialogActions,
     MatIcon,

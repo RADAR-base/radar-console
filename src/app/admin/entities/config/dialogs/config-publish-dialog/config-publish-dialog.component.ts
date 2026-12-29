@@ -17,7 +17,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {ConfigConfigService} from '../../services/config-config.service';
 import {ErrorMessageBoxComponent} from '../../../../../shared/components/message-box/error-message-box.component';
 import {ConfigDifference, ConfigStore} from '../../services/config.store';
-import {JsonPipe, UpperCasePipe} from '@angular/common';
+import {UpperCasePipe} from '@angular/common';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 
 @Component({
@@ -32,7 +32,6 @@ import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog
     MatProgressSpinner,
     ErrorMessageBoxComponent,
     UpperCasePipe,
-    JsonPipe,
   ]
 })
 export class ConfigPublishDialogComponent implements AfterViewInit {

@@ -23,7 +23,6 @@ import {animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {getLastSegment} from '../../../../shared/utils/route.util';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ErrorMessageBoxComponent} from '../../../../../shared/components/message-box/error-message-box.component';
-import {JsonPipe} from '@angular/common';
 
 @Component({
   selector: 'app-user-activate-dialog',
@@ -37,7 +36,6 @@ import {JsonPipe} from '@angular/common';
     MatIcon,
     MatProgressSpinner,
     ErrorMessageBoxComponent,
-    JsonPipe,
   ]
 })
 export class UserActivateDialogComponent {

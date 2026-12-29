@@ -17,7 +17,6 @@ import {DialogMode} from '../../../../shared/enums/dialog';
 import {UserConfigService} from '../../services/user-config.service';
 import {AppProject} from '../../../project/models/project';
 import {AppOrganization} from '../../../organization/models/organization';
-import {JsonPipe} from '@angular/common';
 import {ErrorMessageBoxComponent} from '../../../../../shared/components/message-box/error-message-box.component';
 import {UserDetailsComponent} from '../../components/user-details/user-details.component';
 import {DetailType} from '../../../../shared/enums/detail-type';
@@ -73,7 +72,6 @@ export interface StoredUserDialog {
     UserDetailsComponent,
     MatDialogTitle,
     MatDialogActions,
-    JsonPipe,
     MatIcon,
     MatProgressSpinner,
     MatButton,

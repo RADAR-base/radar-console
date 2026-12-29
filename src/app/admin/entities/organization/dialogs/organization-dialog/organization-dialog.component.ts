@@ -23,7 +23,6 @@ import {MatIcon} from '@angular/material/icon';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import {OrganizationStore} from '../../services/organization.store';
 import {ActivatedRoute, Router} from '@angular/router';
-import {JsonPipe} from '@angular/common';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {getLastSegment} from '../../../../shared/utils/route.util';
 import {
@@ -58,7 +57,6 @@ export interface StoredOrganizationDialog {
     MatIcon,
     MatProgressSpinner,
     MatDialogActions,
-    JsonPipe,
     InputFormFieldComponent,
     TextareaFormFieldComponent,
   ]

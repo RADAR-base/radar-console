@@ -17,7 +17,6 @@ import {SourceConfigService} from '../../services/source-config.service';
 import {DialogMode} from '../../../../shared/enums/dialog';
 import {AppSource, CreateSourceDto, UpdateSourceDto} from '../../models/source';
 import {AppSourceType, SourceTypeDto} from '../../../source-type/models/source-type';
-import {JsonPipe} from '@angular/common';
 import {ErrorMessageBoxComponent} from '../../../../../shared/components/message-box/error-message-box.component';
 import {AppProject} from '../../../project/models/project';
 import {LocaleService} from '../../../../../core/locale/services/locale.service';
@@ -64,7 +63,6 @@ export interface StoredSourceDialog {
     MatIcon,
     MatProgressSpinner,
     MatButton,
-    JsonPipe,
     SearchableMultiSelectComponent,
     InputFormFieldComponent
   ]

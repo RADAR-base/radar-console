@@ -23,7 +23,6 @@ import {ClientStore} from '../../services/client.store';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {applyWhen, form, FormField, validate} from '@angular/forms/signals';
 import {requiredField} from '../../../../../shared/utils/signal-form-validators';
-import {JsonPipe} from '@angular/common';
 import {MatIcon} from '@angular/material/icon';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import {getLastSegment} from '../../../../shared/utils/route.util';
@@ -69,7 +68,6 @@ export interface StoredClientDialog {
     DurationPipe,
     MatDialogTitle,
     MatDialogActions,
-    JsonPipe,
     MatIcon,
     MatProgressSpinner,
     FormField,

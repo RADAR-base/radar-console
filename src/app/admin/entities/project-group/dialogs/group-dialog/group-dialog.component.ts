@@ -24,7 +24,6 @@ import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog
 import {GroupStore} from '../../services/group.store';
 import {form} from '@angular/forms/signals';
 import {ProjectStore} from '../../../project/services/project.store';
-import {JsonPipe} from '@angular/common';
 import {MatIcon} from '@angular/material/icon';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import {MatButton} from '@angular/material/button';
@@ -53,7 +52,6 @@ export interface StoredGroupDialog {
     ReactiveFormsModule,
     ErrorMessageBoxComponent,
     MatDialogTitle,
-    JsonPipe,
     MatDialogActions,
     MatIcon,
     MatProgressSpinner,

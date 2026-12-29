@@ -3,7 +3,7 @@ import {
   MAT_SNACK_BAR_DATA,
   MatSnackBarRef,
 } from '@angular/material/snack-bar';
-import {TranslatePipe} from "@ngx-translate/core";
+import {ErrorMessagePipe} from '../../pipes/error-message.pipe';
 import {MatIconButton} from "@angular/material/button";
 import {MatIcon} from '@angular/material/icon';
 
@@ -11,7 +11,7 @@ import {MatIcon} from '@angular/material/icon';
   selector: 'app-error-snackbar',
   templateUrl: './error-snackbar.component.html',
   imports: [
-    TranslatePipe,
+    ErrorMessagePipe,
     MatIconButton,
     MatIcon
   ]

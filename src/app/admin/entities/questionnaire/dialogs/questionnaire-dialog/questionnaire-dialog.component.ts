@@ -16,7 +16,6 @@ import {
   MatTabGroup,
   MatTabLabel,
 } from '@angular/material/tabs';
-import {JsonPipe} from '@angular/common';
 import {QuestionnaireGeneralComponent} from './tabs/questionnaire-general/questionnaire-general.component';
 import {QuestionnaireQuestionsComponent} from './tabs/questionnaire-questions/questionnaire-questions.component';
 import {
@@ -82,7 +81,6 @@ export interface StoredQuestionnaireDialog {
     MatButton,
     MatProgressSpinner,
     MatDialogTitle,
-    JsonPipe,
     // QuestionnaireVariablesComponent,
     // RichTextEditorComponent,
   ]

@@ -26,7 +26,6 @@ import {AppSource} from '../../../project-source/models/source';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {getLastSegment} from '../../../../shared/utils/route.util';
 import {SubjectStore} from '../../services/subject.store';
-import {JsonPipe} from '@angular/common';
 import {Router} from '@angular/router';
 
 @Component({
@@ -45,7 +44,6 @@ import {Router} from '@angular/router';
     TagComponent,
     ErrorMessageBoxComponent,
     MatDialogTitle,
-    JsonPipe,
   ]
 })
 export class SubjectDialogPairSourceComponent implements AfterViewInit {

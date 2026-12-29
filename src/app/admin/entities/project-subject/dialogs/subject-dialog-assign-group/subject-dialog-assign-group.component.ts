@@ -17,7 +17,6 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {SubjectConfigService} from '../../services/subject-config.service';
 import {SubjectDialogMode} from '../../enums/dialog';
 import {DetailType} from '../../../../shared/enums/detail-type';
-import {JsonPipe} from '@angular/common';
 import {ErrorMessageBoxComponent} from '../../../../../shared/components/message-box/error-message-box.component';
 import {AppSubject} from '../../models/subject';
 import {AppGroup, GroupDto} from '../../../project-group/models/group';
@@ -51,7 +50,6 @@ export interface StoredAssignSubjectsToGroupsDialog {
     MatProgressSpinner,
     ErrorMessageBoxComponent,
     MatDialogTitle,
-    JsonPipe,
     SearchableMultiSelectComponent
   ]
 })

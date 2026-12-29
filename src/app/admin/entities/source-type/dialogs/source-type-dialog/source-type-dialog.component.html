@@ -78,9 +78,7 @@
 </mat-dialog-content>
 
 @if (store.error()) {
-  <app-error-message-box>
-    {{store.error() | json}}
-  </app-error-message-box>
+  <app-error-message-box [error]="store.error()"/>
 }
 
 <mat-dialog-actions align="end" class="justify-between!">

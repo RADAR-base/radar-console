@@ -17,7 +17,6 @@ import {SubjectConfigService} from '../../services/subject-config.service';
 import {AppProject} from '../../../project/models/project';
 import {SubjectDialogMode} from '../../enums/dialog';
 import {SubjectDetailsComponent} from '../../components/subject-details/subject-details.component';
-import {JsonPipe} from '@angular/common';
 import {ErrorMessageBoxComponent} from '../../../../../shared/components/message-box/error-message-box.component';
 import {ActivatedRoute, Router} from '@angular/router';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
@@ -71,7 +70,6 @@ export interface StoredSubjectDialog {
     MatDialogActions,
     MatIcon,
     MatProgressSpinner,
-    JsonPipe,
     SearchableMultiSelectComponent,
     InputFormFieldComponent,
     DateFormFieldComponent,
