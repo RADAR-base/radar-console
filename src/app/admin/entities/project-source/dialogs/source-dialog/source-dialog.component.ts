@@ -145,6 +145,9 @@ export class SourceDialogComponent implements AfterViewInit {
 
   protected async delete(): Promise<void> {
     await this.store.delete(this.dialogData.entity!);
+
+    if (this.store.error()) return;
+
     this.configService.clearDialogState();
     this.dialogRef.close();
     this.navigateOnDeleteSuccess();

@@ -1316,7 +1316,9 @@
       "error.validation": "Group has subjects. Do you still want to delete this group?"
     },
     "source": {
-      "error.sourceNameExists": "Source Name exists. Enter another Source Name."
+      "error.sourceNameExists": "Source Name exists. Enter another Source Name.",
+      "error.sourceIsAssigned": "This source is assigned to a subject. Unassign it before deleting.",
+      "error.sourceRevisionIsAssigned": "This source was assigned to a subject in the past and cannot be deleted."
     },
     "userManagement": {
       "error": {

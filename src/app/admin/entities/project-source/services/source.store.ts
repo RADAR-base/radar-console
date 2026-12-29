@@ -158,6 +158,7 @@ export class SourceStore {
       return true;
     } catch (e) {
       this.error.set(e as Error);
+      this.errorHandler.handleError(e);
       return false;
     } finally {
       this.loading.set(false);
