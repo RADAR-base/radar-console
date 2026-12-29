@@ -38,6 +38,6 @@ export class SourceService {
   }
 
   delete(entity: AppSource) {
-    return this.http.delete<SourceDto>(`${this.apiUrl}/${entity.id}`);
+    return this.http.delete<SourceDto>(`${this.apiUrl}/${entity.sourceName}`);
   }
 }
