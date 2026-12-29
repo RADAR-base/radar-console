@@ -1012,6 +1012,7 @@
         "jsonEditor": "Advanced (JSON) Editor",
         "missingTranslationsWarning": "{{count}} tekst(en) zijn niet vertaald. Deelnemers die deze talen gebruiken, zien ze leeg. Klik nogmaals om op te slaan.",
         "incompleteTranslations": "Vertalingen onvolledig: {{count}} tekst(en) niet vertaald",
+        "invalidQuestionsHidden": "{{count}} ongeldige vraag/vragen verborgen, zoals in de app",
         "saveAnyway": "Toch opslaan",
         "question": {
           "title": "Question",

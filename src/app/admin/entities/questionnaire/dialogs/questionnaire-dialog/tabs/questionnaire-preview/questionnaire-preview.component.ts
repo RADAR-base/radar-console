@@ -38,6 +38,9 @@ export class QuestionnairePreviewComponent implements OnInit {
   previewStore = inject(PreviewStore);
 
   entity = this.store.selected()!;
+
+  /** Questions the app skips (isValid: false), hidden here too; the template tells the author. */
+  protected readonly hiddenInvalidCount = this.entity.questions.filter(q => q.isActive && q.isValid === false).length;
   protected questionGroups = new Map<string, AppQuestion[]>();
 
   index = signal(-1);
@@ -88,12 +91,12 @@ export class QuestionnairePreviewComponent implements OnInit {
     const groupedQuestions = new Map<string, AppQuestion[]>();
     const fieldNames = new Set<string>();
 
-    for (const [i, question] of questions.entries()) {
+    for (const question of questions) {
       const {
         field_name,
         matrix_group_name,
-        section_header,
-        isActive
+        isActive,
+        isValid
       } = question;
 
       if (fieldNames.has(field_name)) {
@@ -104,11 +107,11 @@ export class QuestionnairePreviewComponent implements OnInit {
       const key = matrix_group_name ? matrix_group_name : field_name;
 
       const questions = groupedQuestions.get(key) ?? [];
-      if (isActive) {
+      // Same rules as the app: skip invalid questions, and start from each question's own conditions.
+      if (isActive && isValid !== false) {
         questions.push({
           ...question,
-          section_header: i > 0 && !section_header && matrix_group_name === questions[i - 1]?.matrix_group_name ? questions[i - 1]?.section_header : section_header,
-          visible: true
+          visible: this.isVisible(question)
         });
         groupedQuestions.set(key, questions);
       }
@@ -135,12 +138,14 @@ export class QuestionnairePreviewComponent implements OnInit {
       }
     }
 
+    const group = Array.from(this.questionGroups.values())[this.index()];
+    // Variable questions are resolved, never answered: move on once resolved, even when the value is null.
+    if (group?.[0]?.field_type === QuestionType.VARIABLE) {
+      await this.nextQuestion(this.index());
+      return;
+    }
+
     if (this.allRequiredFieldsAnswered(this.index())) {
-      const group = Array.from(this.questionGroups.values())[this.index()];
-      if (group[0].field_type === QuestionType.VARIABLE) {
-        await this.nextQuestion(this.index());
-        return;
-      }
 
       if (this.entity.autoNextEnabled && group.length === 1 && this.AUTO_NEXT_QUESTION_TYPES.includes(group[0].field_type)) {
         await this.nextQuestion(this.index());
@@ -199,7 +204,8 @@ export class QuestionnairePreviewComponent implements OnInit {
     }
 
     const group = Array.from(this.questionGroups.values())[previousIndex];
-    if (group.some(q => q.visible)) {
+    // Stepping back onto a variable group would resolve it again and jump forward, so skip it.
+    if (group[0]?.field_type !== QuestionType.VARIABLE && group.some(q => q.visible)) {
       this.leftButtonEnabled.set(!!this.entity.previousEnabled);
       this.rightButtonEnabled.set(true);
       this.index.update(() => previousIndex);

@@ -1012,6 +1012,7 @@
         "jsonEditor": "Advanced (JSON) Editor",
         "missingTranslationsWarning": "{{count}} text(s) are not translated. Participants using these languages will see them empty. Click again to save.",
         "incompleteTranslations": "Translations incomplete: {{count}} text(s) are not translated",
+        "invalidQuestionsHidden": "{{count}} invalid question(s) hidden, as in the app",
         "saveAnyway": "Save anyway",
         "question": {
           "title": "Question",

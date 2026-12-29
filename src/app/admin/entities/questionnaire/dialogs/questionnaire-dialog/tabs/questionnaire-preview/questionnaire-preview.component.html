@@ -3,6 +3,11 @@
 <div class="h-full w-full grid grid-cols-3 gap-4 ">
   <div class="">
     <div class="flex gap-1">
+      @if (hiddenInvalidCount > 0) {
+        <span class="text-xs text-amber-700 dark:text-amber-400 self-center mr-2">
+          {{ 'ADMIN.questionnaire.dialog.invalidQuestionsHidden' | translate: {count: hiddenInvalidCount} }}
+        </span>
+      }
       @for (language of entity.languages; track language) {
         <button mat-icon-button
                 class="tiny uppercase"

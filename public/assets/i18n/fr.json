@@ -1012,6 +1012,7 @@
         "jsonEditor": "Advanced (JSON) Editor",
         "missingTranslationsWarning": "{{count}} texte(s) ne sont pas traduits. Les participants utilisant ces langues les verront vides. Cliquez à nouveau pour enregistrer.",
         "incompleteTranslations": "Traductions incomplètes : {{count}} texte(s) non traduit(s)",
+        "invalidQuestionsHidden": "{{count}} question(s) invalide(s) masquée(s), comme dans l'application",
         "saveAnyway": "Enregistrer quand même",
         "question": {
           "title": "Question",
