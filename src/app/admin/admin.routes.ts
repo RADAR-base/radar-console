@@ -29,11 +29,15 @@ export const adminRoutes: Routes = [
         path: 'source-types',
         loadChildren: () =>
           import('./entities/source-type/source-type.routes').then((m) => m.sourceTypeRoutes),
+        canActivate: [roleGuard],
+        data: { allowedRoles: [APP_ROLES.SYS_ADMIN] },
       },
       {
         path: 'source-data',
         loadChildren: () =>
           import('./entities/source-data/source-data.routes').then((m) => m.sourceDataRoutes),
+        canActivate: [roleGuard],
+        data: { allowedRoles: [APP_ROLES.SYS_ADMIN] },
       },
       {
         path: 'users',
@@ -43,6 +47,8 @@ export const adminRoutes: Routes = [
       {
         path: 'clients',
         loadChildren: () => import('./entities/client/client.routes').then((m) => m.clientRoutes),
+        canActivate: [roleGuard],
+        data: { allowedRoles: [APP_ROLES.SYS_ADMIN] },
       },
       {
         path: 'global-config',
