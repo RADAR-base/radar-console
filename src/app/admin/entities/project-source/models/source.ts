@@ -7,6 +7,7 @@ export interface SourceDto {
   sourceName: string;
   expectedSourceName?: string;
   assigned?: boolean;
+  subjectLogin?: string;
   sourceType?: SourceTypeDto;
   project?: ProjectDto;
   attributes?: Record<string, string>;

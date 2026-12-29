@@ -12,10 +12,10 @@
 
   {{ 'ADMIN.source.title.plural' | translate }}
   <div class='mb-4 text-base'>
-    @if (!unAssignedSources.length) {
+    @if (!sources.length) {
       {{ 'ADMIN.source.noSourceAvailable' | translate }}
     } @else {
-      @for (source of unAssignedSources; track source.id) {
+      @for (source of sources; track source.id) {
         <div class='detail-item'>
           <span class='label'>
             <mat-checkbox [(ngModel)]='source.assigned'/>

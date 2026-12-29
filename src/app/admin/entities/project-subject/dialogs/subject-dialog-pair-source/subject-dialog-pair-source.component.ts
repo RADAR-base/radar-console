@@ -69,7 +69,12 @@ export class SubjectDialogPairSourceComponent implements AfterViewInit {
   get formFields() { return this.configService.getFormFields(); }
   get tableFields() { return this.configService.getTableFields(); }
 
-  unAssignedSources = [...this.dialogData.sourcesFullList.filter(s => !s.assigned)];
+  // Copies, so toggling checkboxes doesn't mutate the source store. `assigned` doubles as the checkbox
+  // state: sources already paired with this subject start checked.
+  sources: AppSource[] = this.dialogData.sourcesFullList.map(s => ({
+    ...s,
+    assigned: !!s.assigned && s.subjectLogin === this.dialogData.entity.login,
+  }));
 
   ngAfterViewInit() {
     animateDialogIn(this.dialogData.id);
@@ -109,7 +114,8 @@ export class SubjectDialogPairSourceComponent implements AfterViewInit {
       group: model.group || null,
       personName: model.personName || undefined,
       project: this.dialogData.project,
-      sources: this.unAssignedSources.filter(s => s.assigned),
+      // Management Portal replaces the subject's sources with this list, unassigning any left out.
+      sources: this.sources.filter(s => s.assigned),
       status: this.dialogData.entity?.status,
       attributes: model.attributes
     };

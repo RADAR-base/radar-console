@@ -558,7 +558,8 @@
       "deleteMessage": "You are going to delete Source",
       "deleteConfirmationMessage": "Are you sure?",
       "noItemFound": "No Source Found",
-      "noItemFoundWithTheFilter": "No Source found with the filter"
+      "noItemFoundWithTheFilter": "No Source found with the filter",
+      "noSourceAvailable": "No source available in this project"
     },
     "sourceData": {
       "title.singular": "Source Data",

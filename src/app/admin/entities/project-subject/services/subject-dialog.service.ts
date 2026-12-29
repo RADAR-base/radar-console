@@ -154,7 +154,9 @@ export class SubjectDialogService {
 
     // Always refetch: sources are project-scoped, so a cached list may belong to another project.
     await this.sourceStore.getWithQuery();
-    const sourcesFullList = this.sourceStore.items().filter(s => !s.assigned);
+    // Show the subject's own sources (so they can be unassigned) plus every unassigned source.
+    const sourcesFullList = this.sourceStore.items()
+      .filter(s => !s.assigned || s.subjectLogin === entity.login);
 
     const _data = {id: 'subject-pair-source-dialog', mode, entity, project, sourcesFullList};
 
