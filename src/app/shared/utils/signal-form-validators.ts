@@ -10,7 +10,8 @@ import {untracked} from '@angular/core';
 export const NORMAL_TEXT_PATTERN = /^(?=.*[a-zA-Z])[a-zA-Z0-9_., -]{2,40}$/;
 /** Any characters, 1-255 chars (multiline). */
 export const LONG_TEXT_PATTERN = /^.{1,255}$/m;
-export const IDENTIFIER_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
+export const IDENTIFIER_MAX_LENGTH = 40;
+export const IDENTIFIER_PATTERN = new RegExp(`^[A-Za-z][A-Za-z0-9_]{0,${IDENTIFIER_MAX_LENGTH - 1}}$`);
 export const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 /** Marks a field as required with the shared error message. */

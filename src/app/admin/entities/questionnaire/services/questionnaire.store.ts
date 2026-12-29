@@ -26,6 +26,7 @@ import {
 import {filterItems, paginateItems, sortItems} from '../../../shared/utils/store-helpers';
 import {QuestionnaireService} from './questionnaire.service';
 import {QuestionnaireConfigService} from './questionnaire-config.service';
+import {IDENTIFIER_MAX_LENGTH} from '../../../../shared/utils/signal-form-validators';
 
 @Injectable({providedIn: 'root'})
 export class QuestionnaireStore {
@@ -137,6 +138,20 @@ export class QuestionnaireStore {
   // so a failed save leaves nothing behind that a later save would publish.
   async add(entity: AppQuestionnaire): Promise<boolean> {
     return this.publish([...this.allItems(), {...entity, id: entity.id ?? crypto.randomUUID()}]);
+  }
+
+  async duplicate(entity: AppQuestionnaire): Promise<boolean> {
+    return this.add({...entity, id: crypto.randomUUID(), name: this.copyName(entity.name)});
+  }
+
+  /** `<name>_copy`, then `<name>_copy2`, `<name>_copy3`, …; the name is shortened to stay a valid identifier. */
+  private copyName(name: string): string {
+    const taken = new Set(this.allItems().map(q => q.name));
+    for (let n = 1; ; n++) {
+      const suffix = n === 1 ? '_copy' : `_copy${n}`;
+      const candidate = name.slice(0, IDENTIFIER_MAX_LENGTH - suffix.length) + suffix;
+      if (!taken.has(candidate)) return candidate;
+    }
   }
 
   async update(entity: AppQuestionnaire): Promise<boolean> {
@@ -274,7 +289,13 @@ export class QuestionnaireStore {
     const result: {protocols: ProtocolDto[]; questionnaires: QuestionnaireDto[]} = {protocols: [], questionnaires: []};
 
     questionnaires.forEach(q => {
-      const isValid = q.isGeneralTabValid && q.isCustomMessagesTabValid !== false && q.isQuestionsTabValid !== false && ((!q.onDemand && q.isNotificationsTabValid !== false && q.isSchedulingTabValid) || q.onDemand)// && protocol.isTranslationsTabValid,
+      // Required tabs must have been completed (undefined = never opened); the others only fail when they report errors.
+      const completed = (tabValid?: boolean) => tabValid === true;
+      const noErrors = (tabValid?: boolean) => tabValid !== false;
+      const isValid = completed(q.isGeneralTabValid)
+        && noErrors(q.isCustomMessagesTabValid)
+        && noErrors(q.isQuestionsTabValid)
+        && (q.onDemand || (completed(q.isSchedulingTabValid) && noErrors(q.isNotificationsTabValid)));
       const {questions, search, ...rest} = q;
       const id = q.id ?? crypto.randomUUID();
       result.protocols.push({
@@ -315,47 +336,39 @@ export class QuestionnaireStore {
         id,
         name: q.name,
         languages: q.languages.map(l => l.code.toString()),
-        questions: this.toRadarQuestionsWrapper(q.questions ?? [], q.languages, q.defaultLanguage),
+        questions: this.toRadarQuestionsWrapper(q.questions ?? [], q.languages),
       });
     })
     return result;
   }
 
-  toRadarQuestionsWrapper(
-    appQuestions: AppQuestion[],
-    languages: AppQuestionnaireLanguage[],
-    defaultLanguage: AppQuestionnaireLanguage,
-  ): Record<string, QuestionDto[]> {
+  toRadarQuestionsWrapper(appQuestions: AppQuestion[], languages: AppQuestionnaireLanguage[]): Record<string, QuestionDto[]> {
     const result: Record<string, QuestionDto[]> = {};
     for (const language of languages) {
-      result[language.code] = this.toRadarQuestions(appQuestions, language, defaultLanguage);
+      result[language.code] = this.toRadarQuestions(appQuestions, language);
     }
     return result;
   }
 
-  // Missing translations fall back to the default language, so participants never see blank texts.
-  toRadarQuestions(
-    appQuestions: AppQuestion[],
-    language: AppQuestionnaireLanguage,
-    defaultLanguage: AppQuestionnaireLanguage,
-  ): QuestionDto[] {
-    const t = (texts: Record<string, string> | undefined) => localized(texts, language.code, defaultLanguage.code);
+  // Missing translations are saved empty on purpose: completing them is the questionnaire author's
+  // responsibility, and the dialog asks for confirmation before saving with any missing.
+  toRadarQuestions(appQuestions: AppQuestion[], language: AppQuestionnaireLanguage): QuestionDto[] {
     return appQuestions.map(q => {
       return {
         ...q,
-        field_label: t(q.field_label)!,
-        section_header: t(q.section_header),
+        field_label: q.field_label[language.code],
+        section_header: q.section_header?.[language.code],
         select_choices_or_calculations: q.select_choices_or_calculations?.map(c => {
           return {
             code: c.code,
-            label: t(c.label)!
+            label: c.label[language.code]
           }
         }),
-        field_note: t(q.field_note),
+        field_note: q.field_note?.[language.code],
         range: q.range ? {
           ...q.range,
-          labelLeft: t(q.range.labelLeft),
-          labelRight: t(q.range.labelRight)
+          labelLeft: q.range?.labelLeft?.[language.code],
+          labelRight: q.range?.labelRight?.[language.code]
         } : undefined,
       }
     });
@@ -372,13 +385,9 @@ export class QuestionnaireStore {
   }
 }
 
-function localized(texts: Record<string, string> | undefined, lang: string, defaultLang: string): string | undefined {
-  return texts?.[lang] || texts?.[defaultLang] || undefined;
-}
-
 /**
  * Number of question texts that exist in the default language but are missing in another
- * language. On save these fall back to the default language (see toRadarQuestions).
+ * language. They are saved empty; the dialog shows this count and asks for confirmation.
  */
 export function countMissingTranslations(questionnaire: AppQuestionnaire): number {
   const defaultLang = questionnaire.defaultLanguage?.code;

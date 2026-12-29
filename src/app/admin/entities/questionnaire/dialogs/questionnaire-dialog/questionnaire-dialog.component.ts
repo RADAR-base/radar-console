@@ -40,14 +40,13 @@ import {
   QuestionnaireTranslationComponent
 } from './tabs/questionnaire-translation/questionnaire-translation.component';
 import {MatIcon} from '@angular/material/icon';
+import {MatTooltip} from '@angular/material/tooltip';
 import {MatButton} from '@angular/material/button';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import {LocaleService} from '../../../../../core/locale/services/locale.service';
 import {ActivatedRoute} from '@angular/router';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {countMissingTranslations, QuestionnaireStore} from '../../services/questionnaire.store';
-import {QuestionnaireVariablesComponent} from './tabs/questionnaire-variables/questionnaire-variables.component';
-import {RichTextEditorComponent} from '../../../../../shared/components/rich-text-editor/rich-text-editor.component';
 
 export interface QuestionnaireForm {
   id: string; //TODO
@@ -80,6 +79,7 @@ export interface StoredQuestionnaireDialog {
     QuestionnairePreviewComponent,
     QuestionnaireTranslationComponent,
     MatIcon,
+    MatTooltip,
     MatButton,
     MatProgressSpinner,
     MatDialogTitle,

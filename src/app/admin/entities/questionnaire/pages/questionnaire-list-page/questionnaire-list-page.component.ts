@@ -24,7 +24,6 @@ import {DialogMode} from '../../../../shared/enums/dialog';
 import {APP_ROLES} from '../../../../../core/auth/models/auth.model';
 import {MIN_ENTITIES_FOR_FILTERS} from '../../../../shared/consts/default-table-values';
 import {QuestionnaireStore} from '../../services/questionnaire.store';
-import {AppQuestionnaire} from '../../models/questionnaire';
 
 @Component({
   selector: 'app-questionnaire-list-page',
@@ -76,16 +75,6 @@ export class QuestionnaireListPageComponent implements OnInit {
 
   protected async openDialog(dialogMode: DialogMode) {
     await this.dialogService.openDialog(dialogMode);
-  }
-
-  protected async onDuplicate(entity: AppQuestionnaire) {
-    const duplicateEntity: AppQuestionnaire = {...entity, name: `${entity.name}_copy`};
-    await this.store.add(duplicateEntity);//.subscribe(() => this.handleDialogUpdate());
-  }
-
-  protected async onActiveChange(event: boolean, entity: AppQuestionnaire) {
-    const updatedEntity: AppQuestionnaire = {...entity, isActive: event};
-    await this.store.update(updatedEntity);//.subscribe(() => this.handleDialogUpdate());
   }
 
 

@@ -96,8 +96,11 @@
           <h2 class='flex items-center gap-2 m-0 text-base font-bold'>
             {{ `${_prefix}.translations` | translate}}
           </h2>
-          @if ((store.selected()?.languages?.length ?? 0) > 1 && !store.selected()?.isTranslationsTabValid) {
-            <mat-icon class="absolute -right-6 material-symbols-outlined text-base! text-red-600! font-bold">warning</mat-icon>
+          @if (missingTranslations() > 0) {
+            <mat-icon class="absolute -right-6 material-symbols-outlined text-base! text-amber-500! font-bold"
+                      [matTooltip]="`${_prefix}.incompleteTranslations` | translate: {count: missingTranslations()}">
+              warning
+            </mat-icon>
           }
         </ng-template>
         <ng-template matTabContent>
@@ -153,7 +156,7 @@
 @if (showMissingTranslationsWarning()) {
   <div class='px-6 py-2 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400'>
     <mat-icon class="material-symbols-outlined">warning</mat-icon>
-    {{ `${_prefix}.missingTranslationsWarning` | translate: {count: missingTranslations(), language: store.selected()?.defaultLanguage?.label} }}
+    {{ `${_prefix}.missingTranslationsWarning` | translate: {count: missingTranslations()} }}
   </div>
 }
 

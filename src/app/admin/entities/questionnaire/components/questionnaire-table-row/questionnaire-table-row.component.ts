@@ -1,4 +1,4 @@
-import {Component, inject, output, input, signal} from "@angular/core";
+import {Component, ErrorHandler, inject, input, signal} from "@angular/core";
 import {AppQuestionnaire} from "../../models/questionnaire";
 import {QuestionnaireDetailsComponent} from "../questionnaire-details/questionnaire-details.component";
 import {QuestionnaireConfigService} from '../../services/questionnaire-config.service';
@@ -10,7 +10,6 @@ import {TagComponent} from '../../../../../shared/components/tag/tag.component';
 import {MatSlideToggle, MatSlideToggleChange} from '@angular/material/slide-toggle';
 import {APP_ROLES} from '../../../../../core/auth/models/auth.model';
 import {DetailType} from '../../../../shared/enums/detail-type';
-import {JsonPipe} from '@angular/common';
 import {QuestionnaireDialogService} from '../../services/questionnaire-dialog.service';
 import {DialogMode} from '../../../../shared/enums/dialog';
 import {QuestionnaireStore} from '../../services/questionnaire.store';
@@ -38,6 +37,7 @@ export class QuestionnaireTableRowComponent {
   configService = inject(QuestionnaireConfigService);
   dialogService = inject(QuestionnaireDialogService);
   store = inject(QuestionnaireStore);
+  private errorHandler = inject(ErrorHandler);
 
   entity = input.required<AppQuestionnaire>();
   extensionClass = input<string>();
@@ -45,21 +45,27 @@ export class QuestionnaireTableRowComponent {
 
   updated = signal(false);
 
-  // duplicateEvent = output<void>();
-  // activeEvent = output<boolean>();
-
   async openDialog() {
     await this.dialogService.openDialog(DialogMode.EDIT, this.entity());
   }
 
   async onDuplicate() {
-    // this.duplicateEvent.emit();
-    const duplicateEntity: AppQuestionnaire = {...this.entity(), id: crypto.randomUUID(), name: `${this.entity().name}_copy`};
-    await this.store.add(duplicateEntity);//.subscribe(() => this.handleDialogUpdate());
+    const saved = await this.store.duplicate(this.entity());
+    if (!saved) this.reportSaveError();
   }
 
   protected async onActiveChange($event: MatSlideToggleChange) {
-    await this.store.update({...this.entity(), isActive: $event.checked});
-    // this.activeEvent.emit($event.checked);
+    const saved = await this.store.update({...this.entity(), isActive: $event.checked});
+    if (!saved) {
+      // entity() did not change, so the [checked] binding will not reset the toggle by itself.
+      $event.source.checked = !$event.checked;
+      this.reportSaveError();
+    }
+  }
+
+  // store.error is only displayed inside the dialog; on the list page, show it as a snackbar instead.
+  private reportSaveError() {
+    this.errorHandler.handleError(this.store.error());
+    this.store.error.set(null);
   }
 }

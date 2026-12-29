@@ -1004,7 +1004,8 @@
         "preview": "Preview",
         "interventionFlow": "Intervention Flow",
         "jsonEditor": "Advanced (JSON) Editor",
-        "missingTranslationsWarning": "{{count}} text(s) are not translated; {{language}} will be shown instead. Click again to save.",
+        "missingTranslationsWarning": "{{count}} text(s) are not translated. Participants using these languages will see them empty. Click again to save.",
+        "incompleteTranslations": "Translations incomplete: {{count}} text(s) are not translated",
         "saveAnyway": "Save anyway",
         "question": {
           "title": "Question",
