@@ -6,6 +6,7 @@ import {
   AppQuestionnaireSchedule
 } from "../models/questionnaire";
 import {firstValueFrom} from "rxjs";
+import {format, isValid, parseISO} from 'date-fns';
 import {AppConfig} from "../../config/models/config";
 import {Params} from '@angular/router';
 import {
@@ -101,9 +102,6 @@ export class QuestionnaireStore {
       project = resolverOptions.projectId ? project : undefined;
       subject = resolverOptions.subjectId ? subject : undefined;
     }
-    // const project = resolverOptions ? resolverOptions.projectId ? this.projectStore.selected() ?? undefined;
-    // const subject = this.subjectStore.selected() ?? undefined;
-    console.log('Class: QuestionnaireStore, Function: getAll, Line 99 project, subject' , project, subject);
 
     this.loading.set(true);
     try {
@@ -135,30 +133,25 @@ export class QuestionnaireStore {
     }
   }
 
+  // add/update/delete only publish a proposed list; allItems changes only after the server accepted it,
+  // so a failed save leaves nothing behind that a later save would publish.
   async add(entity: AppQuestionnaire): Promise<boolean> {
-    this.allItems.update((value) => ([...value, entity]));
-    return true;
+    return this.publish([...this.allItems(), {...entity, id: entity.id ?? crypto.randomUUID()}]);
   }
 
   async update(entity: AppQuestionnaire): Promise<boolean> {
-    this.allItems.update((items) =>
-      ([...items.map(item => item.id === entity.id ? entity : item)])
-    );
-    return true;
+    return this.publish(this.allItems().map(item => item.id === entity.id ? entity : item));
   }
 
   async delete(entity: AppQuestionnaire): Promise<boolean> {
-    this.allItems.update((items) =>
-      [...items.filter(item => item.id !== entity.id)]
-    );
-    return true;
+    return this.publish(this.allItems().filter(item => item.id !== entity.id));
   }
 
-  async publish(): Promise<boolean>{
+  private async publish(items: AppQuestionnaire[]): Promise<boolean> {
     const project = this.projectStore.selected() ?? undefined;
     const subject = this.subjectStore.selected() ?? undefined;
 
-    const {protocols, questionnaires} = this.splitProtocolsAndQuestionnaires(this.allItems());
+    const {protocols, questionnaires} = this.splitProtocolsAndQuestionnaires(items);
     const radarProtocolWrapper: ProtocolWrapperDto = {
       name: undefined,
       healthIssues: [],
@@ -182,12 +175,16 @@ export class QuestionnaireStore {
     this.loading.set(true);
     this.error.set(null);
     try {
-      await firstValueFrom(this.api.publish(protocolConfigs, 'protocol-service', project?.projectName, subject?.login));
+      // Questions first: the app only loads questions for protocols listed in `main`, so if the
+      // second request fails, participants still see the previous, consistent state.
       await firstValueFrom(this.api.publish(questionnaireConfigs, 'questionnaire-service', project?.projectName, subject?.login));
+      await firstValueFrom(this.api.publish(protocolConfigs, 'protocol-service', project?.projectName, subject?.login));
+      this.allItems.set(items);
+      this.total.set(items.length);
+      // Only a refresh: the save already succeeded, and getAll reports its own errors.
       await this.getAll();
       return true;
-    } catch
-      (e) {
+    } catch (e) {
       this.error.set(e as Error);
       return false;
     } finally {
@@ -278,9 +275,11 @@ export class QuestionnaireStore {
 
     questionnaires.forEach(q => {
       const isValid = q.isGeneralTabValid && q.isCustomMessagesTabValid !== false && q.isQuestionsTabValid !== false && ((!q.onDemand && q.isNotificationsTabValid !== false && q.isSchedulingTabValid) || q.onDemand)// && protocol.isTranslationsTabValid,
+      const {questions, search, ...rest} = q;
+      const id = q.id ?? crypto.randomUUID();
       result.protocols.push({
-        ...q,
-        id: q.id ?? crypto.randomUUID(),
+        ...rest,
+        id,
         type: q.onDemand ? 'on_demand' : undefined,
         protocol: this.toRadarSubProtocol(q.schedule),
         isValid: isValid,
@@ -294,6 +293,9 @@ export class QuestionnaireStore {
         estimatedCompletionTime: q.estimatedCompletionTime,
         isDemo: q.isDemo,
         order: q.order,
+        autoNextEnabled: q.autoNextEnabled,
+        editEnabled: q.editEnabled,
+        previousEnabled: q.previousEnabled,
         title: q.title,
         description: q.description,
         showIntroduction: q.showIntroduction,
@@ -310,40 +312,50 @@ export class QuestionnaireStore {
         variables: q.variables,
       });
       result.questionnaires.push({
-        id: q.id ?? crypto.randomUUID(),
+        id,
         name: q.name,
         languages: q.languages.map(l => l.code.toString()),
-        questions: this.toRadarQuestionsWrapper(q.questions ?? [], q.languages),
+        questions: this.toRadarQuestionsWrapper(q.questions ?? [], q.languages, q.defaultLanguage),
       });
     })
     return result;
   }
 
-  toRadarQuestionsWrapper(appQuestions: AppQuestion[], languages: AppQuestionnaireLanguage[]): Record<string, QuestionDto[]> {
+  toRadarQuestionsWrapper(
+    appQuestions: AppQuestion[],
+    languages: AppQuestionnaireLanguage[],
+    defaultLanguage: AppQuestionnaireLanguage,
+  ): Record<string, QuestionDto[]> {
     const result: Record<string, QuestionDto[]> = {};
     for (const language of languages) {
-      result[language.code] = this.toRadarQuestions(appQuestions, language);
+      result[language.code] = this.toRadarQuestions(appQuestions, language, defaultLanguage);
     }
     return result;
   }
 
-  toRadarQuestions(appQuestions: AppQuestion[], language: AppQuestionnaireLanguage): QuestionDto[] {
+  // Missing translations fall back to the default language, so participants never see blank texts.
+  toRadarQuestions(
+    appQuestions: AppQuestion[],
+    language: AppQuestionnaireLanguage,
+    defaultLanguage: AppQuestionnaireLanguage,
+  ): QuestionDto[] {
+    const t = (texts: Record<string, string> | undefined) => localized(texts, language.code, defaultLanguage.code);
     return appQuestions.map(q => {
       return {
         ...q,
-        field_label: q.field_label[language.code],
-        section_header: q.section_header?.[language.code],
+        field_label: t(q.field_label)!,
+        section_header: t(q.section_header),
         select_choices_or_calculations: q.select_choices_or_calculations?.map(c => {
           return {
             code: c.code,
-            label: c.label[language.code]
+            label: t(c.label)!
           }
         }),
-        field_note: q.field_note?.[language.code],
+        field_note: t(q.field_note),
         range: q.range ? {
           ...q.range,
-          labelLeft: q.range?.labelLeft?.[language.code],
-          labelRight: q.range?.labelRight?.[language.code]
+          labelLeft: t(q.range.labelLeft),
+          labelRight: t(q.range.labelRight)
         } : undefined,
       }
     });
@@ -354,10 +366,44 @@ export class QuestionnaireStore {
 
     return {
       ...schedule,
-      referenceTimestamp: schedule.relativeToReferenceTime ? {timestamp: schedule.referenceTimestamp!, format: ''} : undefined,
+      referenceTimestamp: schedule.relativeToReferenceTime ? toLocalWallClock(schedule.referenceTimestamp) : undefined,
       repeatProtocol: schedule.repeatedProtocol ? {...schedule.repeatProtocol!} : {unit: 'year', amount: '999'},
     };
   }
+}
+
+function localized(texts: Record<string, string> | undefined, lang: string, defaultLang: string): string | undefined {
+  return texts?.[lang] || texts?.[defaultLang] || undefined;
+}
+
+/**
+ * Number of question texts that exist in the default language but are missing in another
+ * language. On save these fall back to the default language (see toRadarQuestions).
+ */
+export function countMissingTranslations(questionnaire: AppQuestionnaire): number {
+  const defaultLang = questionnaire.defaultLanguage?.code;
+  const otherLangs = (questionnaire.languages ?? []).map(l => l.code).filter(code => code !== defaultLang);
+  if (!defaultLang || !otherLangs.length) return 0;
+
+  const texts = (questionnaire.questions ?? []).flatMap(q => [
+    q.field_label,
+    q.section_header,
+    q.field_note,
+    q.range?.labelLeft,
+    q.range?.labelRight,
+    ...(q.select_choices_or_calculations ?? []).map(c => c.label),
+  ]);
+
+  return texts.reduce((count, text) => {
+    if (!text?.[defaultLang]) return count;
+    return count + otherLangs.filter(lang => !text[lang]).length;
+  }, 0);
+}
+
+function toLocalWallClock(value: string | Date | undefined): string | undefined {
+  if (!value) return undefined;
+  const date = typeof value === 'string' ? parseISO(value) : value;
+  return isValid(date) ? format(date, "yyyy-MM-dd'T'HH:mm:ss") : undefined;
 }
 
 function parseName(name: string): { base: string; lang: string } {

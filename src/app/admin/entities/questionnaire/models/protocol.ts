@@ -61,7 +61,7 @@ export interface ProtocolQuestionnaireDto {
 
 export interface SubProtocolDto {
   relativeToReferenceTime?: boolean;
-  referenceTimestamp?: ProtocolReferenceTimestampDto;
+  referenceTimestamp?: string; // ISO datetime without timezone; the app reads it as participant-local wall-clock time
   repeatedProtocol?: boolean;
   repeatProtocol: ProtocolRepeatDto;
   repeatQuestionnaire?: ProtocolRepeatQuestionnaireDto;
@@ -69,11 +69,6 @@ export interface SubProtocolDto {
   clinicalProtocol?: ClinicalProtocolDto;
   notification?: ProtocolNotificationDto;
   completionWindow?: ProtocolDurationDto;
-}
-
-export interface ProtocolReferenceTimestampDto {
-  timestamp: string;
-  format: string;
 }
 
 export interface ProtocolRepeatDto {

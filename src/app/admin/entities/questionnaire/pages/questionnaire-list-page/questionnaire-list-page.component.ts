@@ -60,7 +60,6 @@ export class QuestionnaireListPageComponent implements OnInit {
   ngOnInit() {
     // Reopen a dialog that was interrupted by session expiry, with its entered fields.
     void this.dialogService.restorePendingDialog();
-    console.log('Class: QuestionnaireListPageComponent, Function: ngOnInit, Line 63 this.store.allItems()' , this.store.allItems());
   }
 
   handleFilterChange(event: FilterEvent) {

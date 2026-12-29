@@ -56,13 +56,10 @@ export class QuestionnaireTableRowComponent {
     // this.duplicateEvent.emit();
     const duplicateEntity: AppQuestionnaire = {...this.entity(), id: crypto.randomUUID(), name: `${this.entity().name}_copy`};
     await this.store.add(duplicateEntity);//.subscribe(() => this.handleDialogUpdate());
-    await this.store.publish();
   }
 
   protected async onActiveChange($event: MatSlideToggleChange) {
-    console.log('Class: QuestionnaireTableRowComponent, Function: onActiveChange, Line 60 $event.checked' , $event.checked);
     await this.store.update({...this.entity(), isActive: $event.checked});
-    await this.store.publish();
     // this.activeEvent.emit($event.checked);
   }
 }

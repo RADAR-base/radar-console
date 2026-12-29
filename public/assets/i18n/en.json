@@ -1004,6 +1004,8 @@
         "preview": "Preview",
         "interventionFlow": "Intervention Flow",
         "jsonEditor": "Advanced (JSON) Editor",
+        "missingTranslationsWarning": "{{count}} text(s) are not translated; {{language}} will be shown instead. Click again to save.",
+        "saveAnyway": "Save anyway",
         "question": {
           "title": "Question",
           "fieldName": "Field Name",

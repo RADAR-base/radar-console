@@ -130,18 +130,15 @@ export function checkValidation(questions: AppQuestion[]) {
 }
 
 export function validateQuestion(question: AppQuestion, index: number, questions: AppQuestion[]) {
-  // check conditional logic
+  // TODO: also validate calc expressions
+  // TODO: also validate template variables
   const t = question.conditionalLogic?.some(group => {
     return group.some(rule => {
         return !validateConditionalLogic(rule, index, questions);
       }
     )
   });
-  console.log('^^^Class: validateQuestion, Function: validateQuestion, Line 206 !t' , !t);
   return !t;
-  // check calc
-  // check template variables
-
 }
 
 

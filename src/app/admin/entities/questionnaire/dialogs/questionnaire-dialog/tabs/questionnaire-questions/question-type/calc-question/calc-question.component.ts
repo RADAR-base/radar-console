@@ -155,13 +155,10 @@ export class CalcQuestionComponent {
               return acc;
           }
         }, {});
-        console.log('CALC_Class: QuestionDialogComponent, Function: , Line 239 context' , context);
         try {
-          const y = jexl.evalSync(expression, context);
-          console.log('CALC_Class: QuestionDialogComponent, Function: , Line 242 ' , y);
+          jexl.evalSync(expression, context);
           return null;
         } catch (error) {
-          console.log('CALC_Class: QuestionDialogComponent, Function: , Line 245 error' , error);
           return {
             kind: 'invalidFunction',
             message: error instanceof Error
@@ -170,7 +167,6 @@ export class CalcQuestionComponent {
           };
         }
       }
-      console.log('CALC_Class: QuestionDialogComponent, Function: , Line 254 ' , );
       return {
         kind: 'invalidFunction',
         message: 'Invalid JEXL expression'

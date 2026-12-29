@@ -1004,6 +1004,8 @@
         "preview": "Preview",
         "interventionFlow": "Intervention Flow",
         "jsonEditor": "Advanced (JSON) Editor",
+        "missingTranslationsWarning": "Voor {{count}} onvertaalde tekst(en) wordt {{language}} gebruikt. Klik nogmaals om op te slaan.",
+        "saveAnyway": "Toch opslaan",
         "question": {
           "title": "Question",
           "fieldName": "Field Name",

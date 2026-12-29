@@ -150,6 +150,13 @@
   <app-error-message-box [error]="store.error()"/>
 }
 
+@if (showMissingTranslationsWarning()) {
+  <div class='px-6 py-2 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400'>
+    <mat-icon class="material-symbols-outlined">warning</mat-icon>
+    {{ `${_prefix}.missingTranslationsWarning` | translate: {count: missingTranslations(), language: store.selected()?.defaultLanguage?.label} }}
+  </div>
+}
+
 <div class='px-6 py-4 flex flex-wrap justify-between gap-2 w-full border-t border-neutral-400 dark:border-neutral-500'>
   <div class='flex flex-wrap gap-2'>
     <button (click)='close()'
@@ -191,7 +198,7 @@
             <mat-spinner diameter='20' />
           </mat-icon>
         }
-        {{ "SHARED.dialog.update" | translate }}
+        {{ (showMissingTranslationsWarning() ? `${_prefix}.saveAnyway` : "SHARED.dialog.update") | translate }}
       </button>
     }
     @if (dialogData.mode === DialogMode.ADD) {
@@ -205,7 +212,7 @@
             <mat-spinner diameter='20' />
           </mat-icon>
         }
-        {{ "SHARED.dialog.create" | translate }}
+        {{ (showMissingTranslationsWarning() ? `${_prefix}.saveAnyway` : "SHARED.dialog.create") | translate }}
       </button>
     }
   </div>

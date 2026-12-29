@@ -1,7 +1,9 @@
 import {
   Component,
+  computed,
   inject,
-  OnInit, AfterViewInit
+  OnInit, AfterViewInit,
+  signal
 } from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogContent, MatDialogRef, MatDialogTitle} from '@angular/material/dialog';
 
@@ -43,7 +45,7 @@ import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import {LocaleService} from '../../../../../core/locale/services/locale.service';
 import {ActivatedRoute} from '@angular/router';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
-import {QuestionnaireStore} from '../../services/questionnaire.store';
+import {countMissingTranslations, QuestionnaireStore} from '../../services/questionnaire.store';
 import {QuestionnaireVariablesComponent} from './tabs/questionnaire-variables/questionnaire-variables.component';
 import {RichTextEditorComponent} from '../../../../../shared/components/rich-text-editor/rich-text-editor.component';
 
@@ -119,31 +121,38 @@ export class QuestionnaireDialogComponent implements OnInit, AfterViewInit {
     animateDialogIn(this.dialogData.id);
   }
 
+  protected readonly missingTranslations = computed(() => {
+    const entity = this.store.selected();
+    return entity ? countMissingTranslations(entity) : 0;
+  });
+  /** Set after a save attempt with missing translations; the next save click confirms. */
+  protected readonly confirmingMissingTranslations = signal(false);
+  protected readonly showMissingTranslationsWarning = computed(() =>
+    this.confirmingMissingTranslations() && this.missingTranslations() > 0
+  );
+
   protected async save(): Promise<void> {
     const entity = this.store.selected();
     if (entity) {
-      switch(this.dialogData.mode) {
-        case DialogMode.ADD:
-          await this.store.add(entity);
-          break;
-        case DialogMode.EDIT:
-          await this.store.update(entity);
-          break;
+      if (this.missingTranslations() > 0 && !this.confirmingMissingTranslations()) {
+        this.confirmingMissingTranslations.set(true);
+        return;
       }
-      await this.store.publish();
-    }
+      this.confirmingMissingTranslations.set(false);
 
-    if (this.store.error()) return;
+      const saved = this.dialogData.mode === DialogMode.ADD
+        ? await this.store.add(entity)
+        : await this.store.update(entity);
+      if (!saved) return;
+    }
 
     this.configService.clearDialogState();
     this.dialogRef.close();
   }
 
   protected async delete(): Promise<void> {
-    await this.store.delete(this.dialogData.entity!);
-    await this.store.publish();
-
-    if (this.store.error()) return;
+    const deleted = await this.store.delete(this.dialogData.entity!);
+    if (!deleted) return;
 
     this.configService.clearDialogState();
     this.dialogRef.close();
