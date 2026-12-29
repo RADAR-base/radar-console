@@ -128,6 +128,22 @@ export class QuestionnairePreviewComponent implements OnInit {
   }
 
   async onAnswer(answer: AnswerWithTimeLog): Promise<void> {
+    this.recordAnswer(answer);
+
+    if (this.allRequiredFieldsAnswered(this.index())) {
+      const group = Array.from(this.questionGroups.values())[this.index()];
+
+      if (this.entity.autoNextEnabled && group.length === 1 && this.AUTO_NEXT_QUESTION_TYPES.includes(group[0].field_type)) {
+        await this.nextQuestion(this.index());
+      } else {
+      this.rightButtonEnabled.set(true);
+        }
+    } else {
+      this.rightButtonEnabled.set(false);
+    }
+  }
+
+  private recordAnswer(answer: AnswerWithTimeLog): void {
     const answers = this.previewStore.answers();
     answers[answer.id] = [answer];
     this.previewStore.answers.update(() => ({...answers}));
@@ -137,23 +153,17 @@ export class QuestionnairePreviewComponent implements OnInit {
         question.visible = this.isVisible(question);
       }
     }
+  }
 
-    const group = Array.from(this.questionGroups.values())[this.index()];
-    // Variable questions are resolved, never answered: move on once resolved, even when the value is null.
-    if (group?.[0]?.field_type === QuestionType.VARIABLE) {
-      await this.nextQuestion(this.index());
-      return;
-    }
-
-    if (this.allRequiredFieldsAnswered(this.index())) {
-
-      if (this.entity.autoNextEnabled && group.length === 1 && this.AUTO_NEXT_QUESTION_TYPES.includes(group[0].field_type)) {
-        await this.nextQuestion(this.index());
-      } else {
-      this.rightButtonEnabled.set(true);
-        }
-    } else {
-      this.rightButtonEnabled.set(false);
+  /**
+   * Same as the app: variable questions are never shown. Here their values come from the preview's
+   * placeholder form instead of the participant's data.
+   */
+  private resolveVariableGroup(group: AppQuestion[]): void {
+    for (const question of group.filter(q => q.visible)) {
+      const now = Date.now();
+      const value = this.previewStore.variables().find(v => v.name === question.field_name)?.value ?? null;
+      this.recordAnswer({id: question.field_name, type: question.field_type, value, startTime: now, endTime: now});
     }
   }
 
@@ -166,7 +176,10 @@ export class QuestionnairePreviewComponent implements OnInit {
     }
 
     const group = Array.from(this.questionGroups.values())[nextIndex];
-    if (group.some(q => q.visible)) {
+    if (group.some(q => q.visible) && group[0].field_type === QuestionType.VARIABLE) {
+      this.resolveVariableGroup(group);
+      await this.nextQuestion(nextIndex);
+    } else if (group.some(q => q.visible)) {
       if (this.allRequiredFieldsAnswered(nextIndex)) {
         this.rightButtonEnabled.set(true);
       } else {

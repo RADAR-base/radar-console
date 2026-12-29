@@ -2,8 +2,8 @@
 
 <mat-form-field class="small-input" appearance='outline'>
   <input
-    [min]="getDateISOString(question().text_validation_min | replacePlaceholders)"
-    [max]="getDateISOString(question().text_validation_max | replacePlaceholders)"
+    [min]="toLimitDate(question().text_validation_min | replacePlaceholders)"
+    [max]="toLimitDate(question().text_validation_max | replacePlaceholders)"
     [value]="dateValue" matInput [matDatepicker]="dp" readonly (click)="dp.open()"
     (dateChange)="onDateInputChange($event)" [disabled]="!isEditEnabled">
   <mat-datepicker-toggle matIconSuffix [for]="dp"></mat-datepicker-toggle>

@@ -26,7 +26,7 @@ import {ToolbarComponent} from '../../../questionnaire-preview/components/toolba
 import {QuestionsStore} from '../../services/questions.store';
 import {PreviewStore} from '../../../questionnaire-preview/services/preview.store';
 import {AnswerWithTimeLog} from '../../../questionnaire-preview/models/kafka';
-import {QUESTION_TYPES_OPTIONS, withLanguage} from '../../../../services/utils';
+import {QUESTION_TYPES_OPTIONS, toCalendarDate, withLanguage} from '../../../../services/utils';
 import {HtmlEditorComponent} from '../../../../../../../../../shared/components/html-editor/html-editor.component';
 import {
   QuestionConditionalLogicComponent
@@ -163,8 +163,9 @@ export class DateQuestionComponent {
       variable: question.variable,
       isActive: question.isActive,
       isValid: question.isValid,
-      text_validation_min: question.text_validation_min,
-      text_validation_max: question.text_validation_max,
+      // Save limits as calendar days; a Date would be saved as UTC text and shift a day in the app.
+      text_validation_min: toCalendarDate(question.text_validation_min as string | Date | undefined),
+      text_validation_max: toCalendarDate(question.text_validation_max as string | Date | undefined),
     }
     return updatedQuestion;
   }

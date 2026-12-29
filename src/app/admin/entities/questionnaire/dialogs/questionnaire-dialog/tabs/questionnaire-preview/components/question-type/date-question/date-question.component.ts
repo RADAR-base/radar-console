@@ -18,6 +18,7 @@ import {
 import {ReplacePlaceholdersPipe} from '../../../pipes/replace-placeholders.pipe';
 import {TranslateLangPipe} from '../../../pipes/translate-lang.pipe';
 import {fromUtcDateValue, toUtcDateValue} from '../../../../../services/utils';
+import {isValid, parseISO} from 'date-fns';
 
 @Component({
   selector: 'app-date-question',
@@ -68,10 +69,12 @@ export class DateQuestionComponent implements OnInit {
     this.valueChange.emit(toUtcDateValue(value));
   }
 
-  protected getDateISOString(timestamp: string | undefined) {
-    if (!timestamp) return null;
-    const t = Number(timestamp);
-    if (isNaN(t)) return timestamp;
-    return new Date(t).toISOString();
+  /** A limit as the local day the datepicker needs: "yyyy-MM-dd" text, or a stored epoch-ms date value. */
+  protected toLimitDate(value: string | undefined): Date | null {
+    if (!value) return null;
+    if (/^\d+$/.test(value)) return fromUtcDateValue(value);
+    const date = parseISO(value);
+    return isValid(date) ? date : null;
   }
+
 }
