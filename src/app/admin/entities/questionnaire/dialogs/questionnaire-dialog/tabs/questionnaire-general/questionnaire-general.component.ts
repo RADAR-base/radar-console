@@ -8,7 +8,8 @@ import {form, FormField, validate} from '@angular/forms/signals';
 import {
   identifierField,
   requiredField,
-  validateDuplicate
+  validateDuplicate,
+  minWholeNumberError
 } from '../../../../../../../shared/utils/signal-form-validators';
 import {
   SearchableMultiSelectComponent
@@ -67,6 +68,8 @@ export class QuestionnaireGeneralComponent {
   });
 
   protected form = form(this.model, (schema) => {
+    // Minutes; the app shows it in reminder texts.
+    validate(schema.estimatedCompletionTime, ({value}) => minWholeNumberError(value(), 1));
     requiredField(schema.name);
     validateDuplicate(schema.name, this.store.allItems(), this._questionnaire, 'name');
     identifierField(schema.name);

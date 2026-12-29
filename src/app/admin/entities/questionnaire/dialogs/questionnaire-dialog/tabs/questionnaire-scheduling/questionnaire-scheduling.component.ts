@@ -3,15 +3,15 @@ import {MatDivider} from '@angular/material/list';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 import {TranslatePipe} from '@ngx-translate/core';
 import {LocaleService} from '../../../../../../../core/locale/services/locale.service';
-import {requiredField} from '../../../../../../../shared/utils/signal-form-validators';
-import {applyEach, applyWhen, form, FormField} from '@angular/forms/signals';
+import {minWholeNumberError, requiredField} from '../../../../../../../shared/utils/signal-form-validators';
+import {applyEach, applyWhen, form, FormField, validate} from '@angular/forms/signals';
 import {CdkDrag, CdkDragDrop, CdkDropList} from '@angular/cdk/drag-drop';
 import {FormsModule} from '@angular/forms';
 import {MatIcon} from '@angular/material/icon';
 import {MatIconButton} from '@angular/material/button';
 import {AppQuestionnaire} from '../../../../models/questionnaire';
 import {QuestionnaireStore} from '../../../../services/questionnaire.store';
-import {dragDropStyles, minuteToOffset, moveItemInFormArray, offsetToMinute} from '../../services/utils';
+import {dragDropStyles, minuteToOffset, moveItemInFormArray, offsetToMinute, toLocalWallClock} from '../../services/utils';
 import {
   DateFormFieldComponent
 } from '../../../../../../../shared/components/app-form-fields/date-form-field/date-form-field.component';
@@ -40,6 +40,7 @@ export interface QuestionnaireSchedulingForm {
     unit: string;
     amount: string;
   };
+  endRepeatDays: string;
   repeatQuestionnaire: {
     unit: string;
     unitsFromZero: {day: string; time: string;}[];
@@ -86,6 +87,7 @@ export class QuestionnaireSchedulingComponent {
       unit: this._schedule?.repeatProtocol?.unit ?? '',
       amount: this._schedule?.repeatProtocol?.amount ?? '',
     },
+    endRepeatDays: this._schedule?.endRepeatDays ?? '',
     repeatQuestionnaire: {
       unit: 'min',
       unitsFromZero: this.minutesToOffsets(this._schedule?.repeatQuestionnaire?.unitsFromZero) ?? [{day: '0', time: ''}],
@@ -101,10 +103,12 @@ export class QuestionnaireSchedulingComponent {
     applyEach(schema.repeatQuestionnaire.unitsFromZero, (item) => {
       requiredField(item.day);
       requiredField(item.time);
+      validate(item.day, ({value}) => minWholeNumberError(value(), 0));
     })
 
     requiredField(schema.completionWindow.amount);
     requiredField(schema.completionWindow.unit);
+    validate(schema.completionWindow.amount, ({value}) => minWholeNumberError(value(), 1));
 
 
     applyWhen(schema, ({valueOf}) => valueOf(schema.relativeToReferenceTime),
@@ -116,6 +120,9 @@ export class QuestionnaireSchedulingComponent {
       (schemaPath) => {
         requiredField(schemaPath.repeatProtocol.amount);
         requiredField(schemaPath.repeatProtocol.unit);
+        // 0 or a negative amount would never advance the app's scheduling loop.
+        validate(schemaPath.repeatProtocol.amount, ({value}) => minWholeNumberError(value(), 1));
+        validate(schemaPath.endRepeatDays, ({value}) => minWholeNumberError(value(), 1));
       },
     );
   });
@@ -129,6 +136,9 @@ export class QuestionnaireSchedulingComponent {
         schedule: {
           ...entity?.schedule,
           ...model,
+          // The datepicker holds a Date; store the text the app reads.
+          referenceTimestamp: toLocalWallClock(model.referenceTimestamp as string | Date),
+          endRepeatDays: model.repeatedProtocol && model.endRepeatDays ? model.endRepeatDays : undefined,
           repeatQuestionnaire: {
             unit: 'min',
             unitsFromZero: this.offsetsToMinutes(model.repeatQuestionnaire.unitsFromZero), //{day: string; time: string;}[];

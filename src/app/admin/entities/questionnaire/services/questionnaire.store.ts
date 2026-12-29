@@ -6,7 +6,6 @@ import {
   AppQuestionnaireSchedule
 } from "../models/questionnaire";
 import {firstValueFrom} from "rxjs";
-import {format, isValid, parseISO} from 'date-fns';
 import {AppConfig} from "../../config/models/config";
 import {Params} from '@angular/router';
 import {
@@ -27,6 +26,7 @@ import {filterItems, paginateItems, sortItems} from '../../../shared/utils/store
 import {QuestionnaireService} from './questionnaire.service';
 import {QuestionnaireConfigService} from './questionnaire-config.service';
 import {IDENTIFIER_MAX_LENGTH} from '../../../../shared/utils/signal-form-validators';
+import {toLocalWallClock} from '../dialogs/questionnaire-dialog/services/utils';
 
 @Injectable({providedIn: 'root'})
 export class QuestionnaireStore {
@@ -409,11 +409,6 @@ export function countMissingTranslations(questionnaire: AppQuestionnaire): numbe
   }, 0);
 }
 
-function toLocalWallClock(value: string | Date | undefined): string | undefined {
-  if (!value) return undefined;
-  const date = typeof value === 'string' ? parseISO(value) : value;
-  return isValid(date) ? format(date, "yyyy-MM-dd'T'HH:mm:ss") : undefined;
-}
 
 function parseName(name: string): { base: string; lang: string } {
   const m = name.match(/^(.*)_(.+)$/);

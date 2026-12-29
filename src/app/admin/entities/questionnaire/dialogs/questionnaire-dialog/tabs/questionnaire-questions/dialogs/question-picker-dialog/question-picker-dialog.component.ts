@@ -119,7 +119,8 @@ export class QuestionPickerDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<QuestionPickerDialogComponent>);
   protected readonly data = inject<{questionPicker: boolean; questionIndex: number}>(MAT_DIALOG_DATA);
 
-  protected RESERVED_VARIABLES = RESERVED_VARIABLES;
+  // A bare [[attribute]] can't say which attribute to use, so it isn't offered here.
+  protected RESERVED_VARIABLES = RESERVED_VARIABLES.filter(v => v.value !== 'attribute');
 
   readonly questions = this.store.selected()?.questions.filter(((q, i) => i < this.data.questionIndex));
 

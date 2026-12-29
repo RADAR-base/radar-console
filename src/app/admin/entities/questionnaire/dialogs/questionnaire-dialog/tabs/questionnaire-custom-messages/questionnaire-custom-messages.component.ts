@@ -62,6 +62,8 @@ export class QuestionnaireCustomMessagesComponent {
       const updated = {
         ...entity,
         ...model,
+        // The app shows a warning icon whenever warn is set, so only save it when it's on and filled in.
+        warn: model.warningEnabled && model.warn[this._lang] ? model.warn : undefined,
         isCustomMessagesTabValid: this.form().valid()
       } as AppQuestionnaire;
       this.store.selected.set(updated);

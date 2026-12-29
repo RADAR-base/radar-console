@@ -51,6 +51,8 @@ export interface AppQuestionnaireSchedule {
   referenceTimestamp?: string;
   repeatedProtocol?: boolean;
   repeatProtocol?: AppScheduleRepeat;
+  /** Stop scheduling this many days after the reference time; empty uses the app's default horizon. */
+  endRepeatDays?: string;
   repeatQuestionnaire?: AppScheduleRepeatQuestionnaire;
   completionWindow?: AppScheduleDuration;
   notification?: AppScheduleNotification;

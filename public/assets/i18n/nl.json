@@ -188,7 +188,9 @@
         "numericQuestion": "Kies voor deze methode een vraag met numerieke antwoorden",
         "duplicateCode": "Code moet uniek zijn binnen deze vraag",
         "selectionLimit": "Moet een geheel getal zijn tussen 1 en het aantal keuzes",
-        "minRequiresRequired": "Een minimum vereist dat de vraag verplicht is"
+        "minRequiresRequired": "Een minimum vereist dat de vraag verplicht is",
+        "wholeNumberMin0": "Moet een geheel getal van 0 of meer zijn",
+        "wholeNumberMin1": "Moet een geheel getal van 1 of meer zijn"
       }
     },
     "appConfig": {
@@ -982,6 +984,7 @@
         "repeatProtocol": "Repeat Protocol",
         "repeatProtocolAmount": "Amount",
         "repeatProtocolUnit": "Unit",
+        "endRepeatDays": "Stoppen met herhalen na (dagen)",
         "timeOffsets": "Time Offsets",
         "timeOffsetsDay": "Day",
         "timeOffsetsTime": "Time",

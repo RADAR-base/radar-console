@@ -184,6 +184,14 @@ export function selectionLimitError(limit: string, choiceCount: number) {
     : {kind: 'selectionLimit', message: 'ADMIN.SHARED.validatorError.selectionLimit'};
 }
 
+/** Error for an optional whole-number field below `min` (empty passes; combine with requiredField when needed). */
+export function minWholeNumberError(value: string, min: 0 | 1) {
+  if (!value) return null;
+  return /^\d+$/.test(value) && +value >= min
+    ? null
+    : {kind: 'minWholeNumber', message: `ADMIN.SHARED.validatorError.wholeNumberMin${min}`};
+}
+
 export function validatePasswordStrength<TValue, TPathKind extends PathKind = PathKind.Root>(
   path: SchemaPath<TValue, SchemaPathRules.Supported, TPathKind>
 ): void {

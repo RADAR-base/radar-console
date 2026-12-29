@@ -2,6 +2,7 @@ import {AppQuestion, AppQuestionConditionalLogicRule, QuestionType} from '../../
 import {IDENTIFIER_PATTERN} from '../../../../../../shared/utils/signal-form-validators';
 import {FieldTree} from '@angular/forms/signals';
 import {moveItemInArray} from '@angular/cdk/drag-drop';
+import {format, isValid, parseISO} from 'date-fns';
 
 export const dragDropStyles = `
     .cdk-drag-preview {
@@ -260,4 +261,14 @@ export function fromUtcDateValue(value: string | undefined | null): Date | null 
   if (Number.isNaN(timestamp)) return null;
   const date = new Date(timestamp);
   return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+/**
+ * The schedule's reference time as the app reads it: participant-local wall-clock time without a timezone.
+ * The datepicker holds a Date; saved values come back as ISO strings.
+ */
+export function toLocalWallClock(value: string | Date | undefined): string | undefined {
+  if (!value) return undefined;
+  const date = typeof value === 'string' ? parseISO(value) : value;
+  return isValid(date) ? format(date, "yyyy-MM-dd'T'HH:mm:ss") : undefined;
 }

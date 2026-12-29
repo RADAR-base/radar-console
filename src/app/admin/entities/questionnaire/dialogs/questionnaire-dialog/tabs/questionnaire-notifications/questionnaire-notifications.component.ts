@@ -3,11 +3,11 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 import {MatError, MatFormField} from '@angular/material/input';
 import {MatOption, MatSelect} from '@angular/material/select';
-import {applyWhen, form, FormField} from '@angular/forms/signals';
+import {applyWhen, form, FormField, validate} from '@angular/forms/signals';
 import {AppQuestionnaire} from '../../../../models/questionnaire';
 import {UNITS} from '../questionnaire-scheduling/questionnaire-scheduling.component';
 import {
-  requiredField, validateTemplateVariables
+  minWholeNumberError, requiredField, validateTemplateVariables
 } from '../../../../../../../shared/utils/signal-form-validators';
 import {QuestionnaireStore} from '../../../../services/questionnaire.store';
 import {withLanguage} from '../../services/utils';
@@ -71,13 +71,15 @@ export class QuestionnaireNotificationsComponent {
 
   protected form = form(this.model, (schema) => {
     validateTemplateVariables(schema.notification.title[this._lang], () => this.store.selected());
-    validateTemplateVariables(schema.notification.title[this._lang], () => this.store.selected());
+    validateTemplateVariables(schema.notification.text[this._lang], () => this.store.selected());
 
     applyWhen(schema, ({valueOf}) => valueOf(schema.reminders.enabled),
       (schemaPath) => {
         requiredField(schemaPath.reminders.repeat);
         requiredField(schemaPath.reminders.amount);
         requiredField(schemaPath.reminders.unit);
+        validate(schemaPath.reminders.repeat, ({value}) => minWholeNumberError(value(), 1));
+        validate(schemaPath.reminders.amount, ({value}) => minWholeNumberError(value(), 1));
       },
     );
   });
@@ -92,7 +94,8 @@ export class QuestionnaireNotificationsComponent {
         schedule: {
           ...entity?.schedule,
           notification: model.notification,
-          reminders: model.reminders,
+          // Values of switched-off reminders aren't saved, so they can't be sent by mistake.
+          reminders: model.reminders.enabled ? model.reminders : {enabled: false},
         },
         isNotificationsTabValid: this.form().valid()
       } as AppQuestionnaire;

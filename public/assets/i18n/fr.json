@@ -188,7 +188,9 @@
         "numericQuestion": "Choisissez une question à réponses numériques pour cette méthode",
         "duplicateCode": "Le code doit être unique dans cette question",
         "selectionLimit": "Doit être un nombre entier entre 1 et le nombre de choix",
-        "minRequiresRequired": "Un minimum nécessite que la question soit obligatoire"
+        "minRequiresRequired": "Un minimum nécessite que la question soit obligatoire",
+        "wholeNumberMin0": "Doit être un nombre entier de 0 ou plus",
+        "wholeNumberMin1": "Doit être un nombre entier de 1 ou plus"
       }
     },
     "appConfig": {
@@ -982,6 +984,7 @@
         "repeatProtocol": "Repeat Protocol",
         "repeatProtocolAmount": "Amount",
         "repeatProtocolUnit": "Unit",
+        "endRepeatDays": "Arrêter la répétition après (jours)",
         "timeOffsets": "Time Offsets",
         "timeOffsetsDay": "Day",
         "timeOffsetsTime": "Time",
