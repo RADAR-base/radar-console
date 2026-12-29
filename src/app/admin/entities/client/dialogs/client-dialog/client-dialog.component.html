@@ -39,7 +39,7 @@
         </app-input-form-field>
       }
 
-      <app-textarea-form-field [field]="form.scope" [label]="`${_i18nEntity}.scope`">
+      <app-textarea-form-field [field]="form.scope" [label]="`${_i18nEntity}.scope`" [required]="true">
         <p class="text-xs mb-1">{{ `${_i18nEntity}.scope.hint` | translate }} </p>
       </app-textarea-form-field>
 
