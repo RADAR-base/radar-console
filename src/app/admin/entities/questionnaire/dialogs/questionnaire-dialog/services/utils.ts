@@ -157,8 +157,10 @@ const QUESTION_PLACEHOLDER = /\[\[([^\]]*)]]/g;
 
 /** field_names this question reads: `[[name]]` placeholders in its texts (all languages) and calc arguments. */
 export function questionReferences(question: AppQuestion): string[] {
+  // A language can be missing (undefined) in saved data, so only scan actual strings.
   const texts = [question.field_label, question.section_header, question.field_note]
-    .flatMap(text => Object.values(text ?? {}));
+    .flatMap(text => Object.values(text ?? {}))
+    .filter((text): text is string => typeof text === 'string');
   const placeholders = texts.flatMap(text => [...text.matchAll(QUESTION_PLACEHOLDER)].map(match => match[1].trim()));
   return [...placeholders, ...(question.calculation_args ?? [])];
 }
@@ -173,7 +175,7 @@ export function renameQuestionReferences(questions: AppQuestion[], oldName: stri
   if (!oldName || oldName === newName) return questions;
   const placeholder = new RegExp(`\\[\\[\\s*${escapeRegExp(oldName)}\\s*]]`, 'g');
   const renameText = (text?: Record<string, string>) => text && Object.fromEntries(
-    Object.entries(text).map(([lang, value]) => [lang, value.replace(placeholder, `[[${newName}]]`)])
+    Object.entries(text).map(([lang, value]) => [lang, typeof value === 'string' ? value.replace(placeholder, `[[${newName}]]`) : value])
   );
   return questions.map(q => ({
     ...q,
