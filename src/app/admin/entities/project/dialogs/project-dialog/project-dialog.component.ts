@@ -216,13 +216,13 @@ export class ProjectDialogComponent implements AfterViewInit {
     const urlTree = this.router.parseUrl(this.router.url);
     const organization = this.organizationStore.selected();
     if (!organization) return;
-    this.router.navigate(['./admin/organizations', organization, 'projects', model.projectName, getLastSegment(urlTree)], {queryParams: urlTree.queryParams}).then();
+    this.router.navigate(['./admin/organizations', organization.name, 'projects', model.projectName, getLastSegment(urlTree)], {queryParams: urlTree.queryParams}).then();
   }
 
   navigateOnDeleteSuccess() {
     const organization = this.organizationStore.selected();
     if (organization) {
-      this.router.navigate(['/admin/organizations', organization], { queryParamsHandling: 'preserve' }).then();
+      this.router.navigate(['/admin/organizations', organization.name], { queryParamsHandling: 'preserve' }).then();
     } else {
       this.router.navigate(['/admin/projects'], { queryParamsHandling: 'preserve' }).then();
     }
