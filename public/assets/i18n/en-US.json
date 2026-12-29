@@ -1014,6 +1014,8 @@
         "incompleteTranslations": "Translations incomplete: {{count}} text(s) are not translated",
         "invalidQuestionsHidden": "{{count}} invalid question(s) hidden, as in the app",
         "saveAnyway": "Save anyway",
+        "discardChanges": "Discard",
+        "discardChangesWarning": "You have unsaved changes. Click Discard to throw them away.",
         "question": {
           "title": "Question",
           "fieldName": "Field Name",

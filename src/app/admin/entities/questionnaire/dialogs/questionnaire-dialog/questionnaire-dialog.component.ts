@@ -1,9 +1,11 @@
 import {
   Component,
   computed,
+  effect,
   inject,
   OnInit, AfterViewInit,
-  signal
+  signal,
+  untracked
 } from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogContent, MatDialogRef, MatDialogTitle} from '@angular/material/dialog';
 
@@ -43,19 +45,49 @@ import {MatIcon} from '@angular/material/icon';
 import {MatTooltip} from '@angular/material/tooltip';
 import {MatButton} from '@angular/material/button';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
-import {LocaleService} from '../../../../../core/locale/services/locale.service';
-import {ActivatedRoute} from '@angular/router';
 import {animateDialogIn, animateDialogOut} from '../../../../shared/utils/dialog.util';
 import {countMissingTranslations, QuestionnaireStore} from '../../services/questionnaire.store';
 
-export interface QuestionnaireForm {
-  id: string; //TODO
-}
+/** The questionnaire being edited, as restored after an unexpected close (e.g. session expiry). */
+export type QuestionnaireForm = AppQuestionnaire;
 
 export interface StoredQuestionnaireDialog {
   mode: DialogMode;
   entity?: AppQuestionnaire;
   model: QuestionnaireForm;
+}
+
+const RESTORED = '<restored>';
+
+/** Fields that change without the user editing anything: validity flags and UI helpers. */
+const NON_CONTENT_KEYS = new Set([
+  'isValid', 'isGeneralTabValid', 'isSchedulingTabValid', 'isCustomMessagesTabValid',
+  'isNotificationsTabValid', 'isQuestionsTabValid', 'isTranslationsTabValid', 'search', 'visible',
+]);
+
+/**
+ * A comparable form of a questionnaire's content: tabs fill in empty defaults ('' texts, empty
+ * objects) and validity flags as they open, which shouldn't count as changes.
+ */
+function contentKey(value: unknown): string {
+  const clean = (v: unknown): unknown => {
+    // Empty values and unset flags (false) look the same as missing ones.
+    if (v === null || v === undefined || v === '' || v === false) return undefined;
+    if (Array.isArray(v)) {
+      const items = v.map(clean).filter(item => item !== undefined);
+      return items.length ? items : undefined;
+    }
+    if (typeof v === 'object' && !(v instanceof Date)) {
+      const entries = Object.entries(v as Record<string, unknown>)
+        .filter(([key]) => !NON_CONTENT_KEYS.has(key))
+        .map(([key, item]) => [key, clean(item)] as const)
+        .filter(([, item]) => item !== undefined)
+        .sort(([a], [b]) => a.localeCompare(b));
+      return entries.length ? Object.fromEntries(entries) : undefined;
+    }
+    return v;
+  };
+  return JSON.stringify(clean(value) ?? null);
 }
 
 @Component({
@@ -83,37 +115,59 @@ export interface StoredQuestionnaireDialog {
     MatButton,
     MatProgressSpinner,
     MatDialogTitle,
-    // QuestionnaireVariablesComponent,
-    // RichTextEditorComponent,
   ]
 })
 export class QuestionnaireDialogComponent implements OnInit, AfterViewInit {
   protected readonly DialogMode = DialogMode;
 
-  protected localeService = inject(LocaleService);
   protected store = inject(QuestionnaireStore);
   private configService = inject(QuestionnaireConfigService);
   private dialogRef = inject(MatDialogRef<QuestionnaireDialogComponent>);
-  protected activatedRoute = inject(ActivatedRoute);
 
-  get tableFields() { return this.configService.getTableFields(); }
-  get extraFields() { return this.configService.getExtraFields(); }
 
   protected dialogData = inject(MAT_DIALOG_DATA) as {
     id: string;
     mode: DialogMode;
     entity?: AppQuestionnaire;
-    questionnaireFullList: AppQuestionnaire[];
     restoredModel?: QuestionnaireForm;
   };
 
-  get formFields() { return this.configService.getFormFields(); }
+  protected readonly isLoading = this.store.loading;
 
-  protected isLoading = false;
+  /**
+   * Content to compare against for unsaved changes: the original questionnaire when editing, the empty
+   * form once the tabs have filled in their defaults when adding, and nothing for a restored dialog
+   * (which always has unsaved changes).
+   */
+  private readonly baseline = signal<string | null>(
+    this.dialogData.restoredModel ? RESTORED : this.dialogData.entity ? contentKey(this.dialogData.entity) : null
+  );
+  protected readonly hasChanges = computed(() => {
+    const baseline = this.baseline();
+    return baseline !== null && contentKey(this.store.selected()) !== baseline;
+  });
+  /** Set after Cancel with unsaved changes; the next Cancel discards them. */
+  protected readonly confirmingDiscard = signal(false);
 
-  //TODO CHECK
+  constructor() {
+    // Keep the edits so the list page can reopen the dialog after an unexpected close (e.g. session expiry).
+    effect(() => {
+      const model = this.store.selected();
+      if (!model || this.dialogData.mode === DialogMode.DELETE) return;
+      if (untracked(this.baseline) === null) {
+        this.baseline.set(contentKey(model));
+        return;
+      }
+      if (this.hasChanges()) {
+        this.configService.setDialogState({mode: this.dialogData.mode, entity: this.dialogData.entity, model});
+      } else {
+        this.configService.clearDialogState();
+      }
+    });
+  }
+
   ngOnInit() {
-    this.store.selected.set(this.dialogData.entity ?? null);
+    this.store.selected.set(this.dialogData.restoredModel ?? this.dialogData.entity ?? null);
   }
 
 
@@ -159,15 +213,12 @@ export class QuestionnaireDialogComponent implements OnInit, AfterViewInit {
   }
 
   close() {
+    if (this.dialogData.mode !== DialogMode.DELETE && this.hasChanges() && !this.confirmingDiscard()) {
+      this.confirmingDiscard.set(true);
+      return;
+    }
     this.configService.clearDialogState();
     animateDialogOut(this.dialogData.id, this.dialogRef);
   }
 
-  // description = `
-  //   <p>Hello <strong>world</strong>!</p>
-  // `;
-  //
-  // onDescriptionChange(value: string): void {
-  //   console.log(value);
-  // }
 }

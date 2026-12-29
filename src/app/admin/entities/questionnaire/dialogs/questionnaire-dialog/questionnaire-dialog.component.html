@@ -153,6 +153,13 @@
   <app-error-message-box [error]="store.error()"/>
 }
 
+@if (confirmingDiscard() && hasChanges()) {
+  <div class='px-6 py-2 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400'>
+    <mat-icon class="material-symbols-outlined">warning</mat-icon>
+    {{ `${_prefix}.discardChangesWarning` | translate }}
+  </div>
+}
+
 @if (showMissingTranslationsWarning()) {
   <div class='px-6 py-2 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400'>
     <mat-icon class="material-symbols-outlined">warning</mat-icon>
@@ -166,19 +173,19 @@
             mat-stroked-button
             color="accent"
             type="button">
-      {{ dialogData.mode !== DialogMode.DELETE ?
-      ('SHARED.dialog.cancel' | translate) :
-      ('SHARED.dialog.no' | translate) }}
+      {{ dialogData.mode === DialogMode.DELETE ? ('SHARED.dialog.no' | translate)
+        : confirmingDiscard() && hasChanges() ? (`${_prefix}.discardChanges` | translate)
+        : ('SHARED.dialog.cancel' | translate) }}
     </button>
   </div>
   <div class='ml-auto justify-end flex items-center gap-2'>
     @if (dialogData.mode === DialogMode.DELETE) {
-      <button [disabled]='isLoading'
+      <button [disabled]='isLoading()'
               (click)='delete()'
               color="warn"
               mat-raised-button
               type="button">
-        @if (isLoading) {
+        @if (isLoading()) {
           <ng-container>
             <mat-icon>
               <mat-spinner diameter='20' />
@@ -195,8 +202,9 @@
               (click)='save()'
               mat-raised-button
               color="primary"
-              type="button">
-        @if (isLoading) {
+              type="button"
+              [disabled]="isLoading()">
+        @if (isLoading()) {
           <mat-icon>
             <mat-spinner diameter='20' />
           </mat-icon>
@@ -209,8 +217,8 @@
               (click)='save()'
               color="primary"
               mat-raised-button
-              type="button" [disabled]="!isGeneralTabValid">
-        @if (isLoading) {
+              type="button" [disabled]="!isGeneralTabValid || isLoading()">
+        @if (isLoading()) {
           <mat-icon>
             <mat-spinner diameter='20' />
           </mat-icon>

@@ -36,9 +36,8 @@ export class QuestionnaireDialogService {
     if (this.store.allItems().length === 0) {
       await this.store.getAll();
     }
-    const questionnaireFullList = this.store.allItems();
 
-    const _data = {id: 'questionnaire-dialog', mode, entity, questionnaireFullList, restoredModel};
+    const _data = {id: 'questionnaire-dialog', mode, entity, restoredModel};
 
     switch (mode) {
       case DialogMode.DELETE:

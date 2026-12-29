@@ -1014,6 +1014,8 @@
         "incompleteTranslations": "Traductions incomplètes : {{count}} texte(s) non traduit(s)",
         "invalidQuestionsHidden": "{{count}} question(s) invalide(s) masquée(s), comme dans l'application",
         "saveAnyway": "Enregistrer quand même",
+        "discardChanges": "Abandonner",
+        "discardChangesWarning": "Vous avez des modifications non enregistrées. Cliquez sur Abandonner pour les supprimer.",
         "question": {
           "title": "Question",
           "fieldName": "Field Name",

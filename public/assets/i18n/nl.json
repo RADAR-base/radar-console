@@ -1014,6 +1014,8 @@
         "incompleteTranslations": "Vertalingen onvolledig: {{count}} tekst(en) niet vertaald",
         "invalidQuestionsHidden": "{{count}} ongeldige vraag/vragen verborgen, zoals in de app",
         "saveAnyway": "Toch opslaan",
+        "discardChanges": "Verwerpen",
+        "discardChangesWarning": "Je hebt niet-opgeslagen wijzigingen. Klik op Verwerpen om ze weg te gooien.",
         "question": {
           "title": "Question",
           "fieldName": "Field Name",
