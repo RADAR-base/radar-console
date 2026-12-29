@@ -74,9 +74,12 @@
 
     <app-question-choices [formField]="form.select_choices_or_calculations" [index]="_index"/>
 
-    <app-input-form-field [field]="form.text_validation_max" [label]="`${_i18nQuestion}.textValidationMax`" type="number"/>
+    <div class="grid grid-cols-2 gap-4">
+      <app-input-form-field [field]="form.text_validation_min" [label]="`${_i18nQuestion}.textValidationMin`"/>
+      <app-input-form-field [field]="form.text_validation_max" [label]="`${_i18nQuestion}.textValidationMax`"/>
+    </div>
 
-    <app-input-form-field [field]="form.matrix_group_name" [label]="`${_i18nQuestion}.matrixGroupName`" type="number"/>
+    <app-input-form-field [field]="form.matrix_group_name" [label]="`${_i18nQuestion}.matrixGroupName`"/>
 
     @if ((matrixIndex() ?? 0) > 0 || (_index ?? 0) > 0) {
       <app-question-conditional-logic [conditionalLogic]="model().conditionalLogic"

@@ -289,7 +289,8 @@ export class VariableQuestionComponent {
       field_name: question.field_name,
       field_type: question.field_type,
       field_label: {},
-      required_field: true,
+      // Participants never answer a variable question, and an unresolved value must not block the app.
+      required_field: false,
       conditionalLogic: question.conditionalLogic?.length ? question.conditionalLogic : undefined,
       branching_logic: question.branching_logic || undefined,
       variable: question.variable,

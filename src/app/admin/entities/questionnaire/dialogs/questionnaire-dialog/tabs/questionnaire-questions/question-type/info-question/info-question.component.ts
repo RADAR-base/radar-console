@@ -11,9 +11,10 @@ import {
   identifierField,
   requiredField,
   validateDuplicate,
-  validateTemplateVariables
+  validateTemplateVariables,
+  duplicateCodeError
 } from '../../../../../../../../../shared/utils/signal-form-validators';
-import {applyEach, disabled, form, FormField} from '@angular/forms/signals';
+import {applyEach, disabled, form, FormField, validate} from '@angular/forms/signals';
 import {QuestionnaireStore} from '../../../../../../services/questionnaire.store';
 import {MatTooltip} from '@angular/material/tooltip';
 import {QuestionComponent} from '../../../questionnaire-preview/components/question/question.component';
@@ -118,6 +119,8 @@ export class InfoQuestionComponent {
 
     applyEach(schema.select_choices_or_calculations, (choice) => {
       requiredField(choice.code);
+      validate(choice.code, ({value, valueOf}) =>
+        duplicateCodeError(value(), valueOf(schema.select_choices_or_calculations)));
       requiredField(choice.label[this._lang]);
     });
   });

@@ -17,6 +17,7 @@ import {
 } from '../../question-header/question-header.component';
 import {ReplacePlaceholdersPipe} from '../../../pipes/replace-placeholders.pipe';
 import {TranslateLangPipe} from '../../../pipes/translate-lang.pipe';
+import {fromUtcDateValue, toUtcDateValue} from '../../../../../services/utils';
 
 @Component({
   selector: 'app-date-question',
@@ -55,8 +56,7 @@ export class DateQuestionComponent implements OnInit {
   protected get dateValue(): Date | null {
     if (!this.answer()?.value) return null;
 
-    const timestamp = Number(this.answer().value);
-    return Number.isNaN(timestamp) ? null : new Date(timestamp);
+    return fromUtcDateValue(this.answer().value);
   }
 
   protected onDateInputChange(event: MatDatepickerInputEvent<Date> | null) {
@@ -65,8 +65,7 @@ export class DateQuestionComponent implements OnInit {
     }
     const value = event.value;
     if (!value) return;
-    const timestamp = `${value.getTime()}`;
-    this.valueChange.emit(timestamp);
+    this.valueChange.emit(toUtcDateValue(value));
   }
 
   protected getDateISOString(timestamp: string | undefined) {

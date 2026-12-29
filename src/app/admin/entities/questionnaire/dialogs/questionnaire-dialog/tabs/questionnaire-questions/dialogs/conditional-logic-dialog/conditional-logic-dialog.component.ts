@@ -20,6 +20,7 @@ import {
   MatDatepickerInputEvent,
   MatDatepickerToggle
 } from '@angular/material/datepicker';
+import {fromUtcDateValue, toUtcDateValue} from '../../../../services/utils';
 
 export const OPERATOR_SYMBOLS: Record<string, string> = {
   equal: '=',
@@ -117,7 +118,32 @@ export const OPERATORS: Record<string, {name: string; value: string}[]> = {
     {name: 'Is Empty', value: 'isEmpty'},
     {name: 'Is not Empty', value: 'isNotEmpty'},
   ],
+  [QuestionType.CALC]: [
+    {name: 'Equal', value: 'equal'},
+    {name: 'Not Equal', value: 'notEqual'},
+    {name: 'Greater Than', value: 'greaterThan'},
+    {name: 'Greater Than or Equal', value: 'greaterThanOrEqual'},
+    {name: 'Less Than', value: 'lessThan'},
+    {name: 'Less Than or Equal', value: 'lessThanOrEqual'},
+    {name: 'Is Empty', value: 'isEmpty'},
+    {name: 'Is not Empty', value: 'isNotEmpty'},
+  ],
+  [QuestionType.VARIABLE]: [
+    {name: 'Equal', value: 'equal'},
+    {name: 'Not Equal', value: 'notEqual'},
+    {name: 'Greater Than', value: 'greaterThan'},
+    {name: 'Greater Than or Equal', value: 'greaterThanOrEqual'},
+    {name: 'Less Than', value: 'lessThan'},
+    {name: 'Less Than or Equal', value: 'lessThanOrEqual'},
+    {name: 'Contains', value: 'contains'},
+    {name: 'Does Not Contain', value: 'doesNotContain'},
+    {name: 'Is Empty', value: 'isEmpty'},
+    {name: 'Is not Empty', value: 'isNotEmpty'},
+  ],
 }
+
+/** Operators that test the answer itself and take no comparison value. */
+export const NO_VALUE_OPERATORS = ['isEmpty', 'isNotEmpty'];
 
 export type ConditionalLogicForm = ConditionalLogicGroupForm[];
 export type ConditionalLogicGroupForm = ConditionalLogicRuleForm[];
@@ -155,6 +181,7 @@ export class ConditionalLogicDialogComponent implements AfterViewInit {
   protected readonly OPERATORS = OPERATORS;
   protected readonly OPERATOR_SYMBOLS: Record<string, string> = OPERATOR_SYMBOLS;
   protected readonly DialogMode = DialogMode;
+  protected readonly NO_VALUE_OPERATORS = NO_VALUE_OPERATORS;
 
   private dialogRef = inject(MatDialogRef<ConditionalLogicDialogComponent>);
   protected store = inject(QuestionnaireStore);
@@ -195,7 +222,8 @@ export class ConditionalLogicDialogComponent implements AfterViewInit {
             .some(question =>
               question.field_name === operand.field_name &&
               question.field_type !== 'descriptive' &&
-              question.field_type !== 'audion' &&
+              question.field_type !== 'audio' &&
+              question.field_type !== 'timed' &&
               question.field_type !== 'info'
             );
 
@@ -208,7 +236,7 @@ export class ConditionalLogicDialogComponent implements AfterViewInit {
         });
 
         requiredField(rule.operator);
-        requiredField(rule.value);
+        requiredField(rule.value, {when: ({valueOf}) => !NO_VALUE_OPERATORS.includes(valueOf(rule.operator))});
       })
     })
   });
@@ -219,7 +247,9 @@ export class ConditionalLogicDialogComponent implements AfterViewInit {
       (group) =>
         group.map(
           rule =>
-            `[${rule.operand?.field_name}]${OPERATOR_SYMBOLS[rule.operator]}'${rule.value}'`
+            NO_VALUE_OPERATORS.includes(rule.operator)
+              ? `[${rule.operand?.field_name}] ${rule.operator === 'isEmpty' ? 'is empty' : 'is not empty'}`
+              : `[${rule.operand?.field_name}]${OPERATOR_SYMBOLS[rule.operator]}'${rule.value}'`
         ).join(' and ')
     ).join(' or ') ?? '';
   })
@@ -255,15 +285,13 @@ export class ConditionalLogicDialogComponent implements AfterViewInit {
   }
 
   protected toDate(value: string): Date | null {
-    if (!value) return null;
-    const timestamp = Number(value);
-    return Number.isNaN(timestamp) ? null : new Date(timestamp);
+    return fromUtcDateValue(value);
   }
 
   protected setDateValue(field: FieldTree<string>, event: MatDatepickerInputEvent<Date>) {
     const date = event.value;
     const state = field();
-    state.value.set(date ? `${date.getTime()}` : '');
+    state.value.set(date ? toUtcDateValue(date) : '');
     state.markAsDirty();
     state.markAsTouched();
   }
@@ -283,7 +311,11 @@ export class ConditionalLogicDialogComponent implements AfterViewInit {
   protected handleSaveAction(): void {
     const validatedModel = this.model().map(
       (group) => group.map(
-        rule => ({operand: rule.operand!.field_name, operator: rule.operator, value: rule.value})
+        rule => ({
+          operand: rule.operand!.field_name,
+          operator: rule.operator,
+          value: NO_VALUE_OPERATORS.includes(rule.operator) ? '' : rule.value,
+        })
       )
     );
     this.dialogActionEvent.emit({action: this.dialogData.mode, entity: validatedModel});

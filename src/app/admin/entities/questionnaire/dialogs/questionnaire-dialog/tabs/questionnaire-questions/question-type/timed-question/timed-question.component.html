@@ -85,7 +85,7 @@
                             [required]="true"/>
     </fieldset>
 
-    <app-input-form-field [field]="form.matrix_group_name" [label]="`${_i18nQuestion}.matrixGroupName`" type="number"/>
+    <app-input-form-field [field]="form.matrix_group_name" [label]="`${_i18nQuestion}.matrixGroupName`"/>
 
     @if ((matrixIndex() ?? 0) > 0 || (_index ?? 0) > 0) {
       <app-question-conditional-logic [conditionalLogic]="model().conditionalLogic"

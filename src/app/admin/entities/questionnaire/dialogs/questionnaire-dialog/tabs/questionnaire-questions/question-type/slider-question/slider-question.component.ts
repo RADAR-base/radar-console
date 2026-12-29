@@ -125,6 +125,7 @@ export class SliderQuestionComponent {
     requiredField(schema.field_name);
     identifierField(schema.field_name);
     validateDuplicate(schema.field_name, this._questions, this._question, 'field_name');
+    identifierField(schema.matrix_group_name);
 
     requiredField(schema.field_type);
     disabled(schema.field_type);

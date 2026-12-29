@@ -185,7 +185,10 @@
         "passwordStrength": "Password must contain one lowercase, uppercase, digit, special character, and minimum 8 characters",
         "endAfterStart": "Einde moet na start liggen",
         "wholeNumber": "Moet een geheel getal zijn",
-        "numericQuestion": "Kies voor deze methode een vraag met numerieke antwoorden"
+        "numericQuestion": "Kies voor deze methode een vraag met numerieke antwoorden",
+        "duplicateCode": "Code moet uniek zijn binnen deze vraag",
+        "selectionLimit": "Moet een geheel getal zijn tussen 1 en het aantal keuzes",
+        "minRequiresRequired": "Een minimum vereist dat de vraag verplicht is"
       }
     },
     "appConfig": {

@@ -11,9 +11,10 @@ import {
   identifierField,
   requiredField,
   validateDuplicate,
-  validateTemplateVariables
+  validateTemplateVariables,
+  duplicateCodeError
 } from '../../../../../../../../../shared/utils/signal-form-validators';
-import {applyEach, disabled, form, FormField} from '@angular/forms/signals';
+import {applyEach, disabled, form, FormField, validate} from '@angular/forms/signals';
 import {QuestionnaireStore} from '../../../../../../services/questionnaire.store';
 import {TagComponent} from '../../../../../../../../../shared/components/tag/tag.component';
 import {UpperCasePipe} from '@angular/common';
@@ -112,6 +113,7 @@ export class RadioQuestionComponent {
     requiredField(schema.field_name);
     identifierField(schema.field_name);
     validateDuplicate(schema.field_name, this._questions, this._question, 'field_name');
+    identifierField(schema.matrix_group_name);
 
     requiredField(schema.field_type);
     disabled(schema.field_type);
@@ -124,6 +126,8 @@ export class RadioQuestionComponent {
 
     applyEach(schema.select_choices_or_calculations, (choice) => {
       requiredField(choice.code);
+      validate(choice.code, ({value, valueOf}) =>
+        duplicateCodeError(value(), valueOf(schema.select_choices_or_calculations)));
       requiredField(choice.label[this._lang]);
     });
   });

@@ -42,6 +42,11 @@ import {TranslatePipe} from '@ngx-translate/core';
       user-select: none;
     }
 
+    .html-editor ::ng-deep .cm-question-chip-missing {
+      background: var(--mat-sys-error-container);
+      color: var(--mat-sys-on-error-container);
+    }
+
     .html-editor ::ng-deep .cm-question-chip-icon {
       font-family: 'Material Symbols Outlined', serif;
       font-size: 12px;
@@ -216,7 +221,10 @@ export class HtmlEditorComponent implements AfterViewInit {
     while ((match = regex.exec(text)) !== null) {
       const fullMatch = match[0];
       const variableName = match[1].trim();
-      const question = this.questionPicker() ? this.store.selected()?.questions.find(q => q.field_name === variableName) : variableName;
+      // A renamed or deleted question leaves its name behind; the widget shows it as a missing reference.
+      const question = this.questionPicker()
+        ? this.store.selected()?.questions.find(q => q.field_name === variableName) ?? variableName
+        : variableName;
       const from = match.index;
       const to = from + fullMatch.length;
 
@@ -224,7 +232,7 @@ export class HtmlEditorComponent implements AfterViewInit {
         Decoration.replace({
           widget: new QuestionChipWidget(
             this.questionPicker(),
-            question!,
+            question,
             () => {
               this.removeQuestion(from, to);
             },
@@ -306,7 +314,12 @@ class QuestionChipWidget extends WidgetType {
     chip.className = 'cm-question-chip';
     const text = document.createElement('span');
     text.className = 'cm-question-chip-text';
-    text.textContent = this.isQuestion ? `[[ ${(this.question as AppQuestion).field_name} ]]` : `[[${(this.question as string)}]]`;
+    const missing = this.isQuestion && typeof this.question === 'string';
+    if (missing) {
+      chip.classList.add('cm-question-chip-missing');
+      chip.title = 'Question not found';
+    }
+    text.textContent = typeof this.question === 'string' ? `[[${this.question}]]` : `[[ ${this.question.field_name} ]]`;
 
     const removeButton = document.createElement('button');
     removeButton.type = 'button';

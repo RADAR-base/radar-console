@@ -11,9 +11,11 @@ import {
   identifierField,
   requiredField,
   validateDuplicate,
-  validateTemplateVariables
+  validateTemplateVariables,
+  duplicateCodeError,
+  selectionLimitError
 } from '../../../../../../../../../shared/utils/signal-form-validators';
-import {applyEach, disabled, form, FormField} from '@angular/forms/signals';
+import {applyEach, disabled, form, FormField, validate} from '@angular/forms/signals';
 import {QuestionnaireStore} from '../../../../../../services/questionnaire.store';
 import {TagComponent} from '../../../../../../../../../shared/components/tag/tag.component';
 import {UpperCasePipe} from '@angular/common';
@@ -116,6 +118,7 @@ export class CheckboxQuestionComponent {
     requiredField(schema.field_name);
     identifierField(schema.field_name);
     validateDuplicate(schema.field_name, this._questions, this._question, 'field_name');
+    identifierField(schema.matrix_group_name);
 
     requiredField(schema.field_type);
     disabled(schema.field_type);
@@ -128,7 +131,23 @@ export class CheckboxQuestionComponent {
 
     applyEach(schema.select_choices_or_calculations, (choice) => {
       requiredField(choice.code);
+      validate(choice.code, ({value, valueOf}) =>
+        duplicateCodeError(value(), valueOf(schema.select_choices_or_calculations)));
       requiredField(choice.label[this._lang]);
+    });
+
+    // Selection limits, enforced by the app's checkbox input.
+    validate(schema.text_validation_min, ({value, valueOf}) => {
+      const error = selectionLimitError(value(), valueOf(schema.select_choices_or_calculations).length);
+      if (error) return error;
+      // Below the minimum the app records no answer, which only blocks the participant when the question is required.
+      return value() && !valueOf(schema.required_field) ? MIN_REQUIRES_REQUIRED_ERROR : null;
+    });
+    validate(schema.text_validation_max, ({value, valueOf}) => {
+      const error = selectionLimitError(value(), valueOf(schema.select_choices_or_calculations).length);
+      if (error) return error;
+      const min = valueOf(schema.text_validation_min);
+      return value() && min && +min > +value() ? MAX_GREATER_THAN_MIN_ERROR : null;
     });
   });
 
@@ -163,6 +182,8 @@ export class CheckboxQuestionComponent {
       isActive: question.isActive,
       isValid: question.isValid,
       select_choices_or_calculations: question.select_choices_or_calculations,
+      text_validation_min: question.text_validation_min || undefined,
+      text_validation_max: question.text_validation_max || undefined,
     }
     return updatedQuestion;
   }
@@ -182,3 +203,6 @@ export class CheckboxQuestionComponent {
     })
   }
 }
+
+const MIN_REQUIRES_REQUIRED_ERROR = {kind: 'minRequiresRequired', message: 'ADMIN.SHARED.validatorError.minRequiresRequired'};
+const MAX_GREATER_THAN_MIN_ERROR = {kind: 'maxGreaterThanMin', message: 'ADMIN.SHARED.validatorError.maxGreaterThanMin'};

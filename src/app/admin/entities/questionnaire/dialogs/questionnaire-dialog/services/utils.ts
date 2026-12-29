@@ -1,4 +1,5 @@
 import {AppQuestion, AppQuestionConditionalLogicRule, QuestionType} from '../../../models/questionnaire';
+import {IDENTIFIER_PATTERN} from '../../../../../../shared/utils/signal-form-validators';
 import {FieldTree} from '@angular/forms/signals';
 import {moveItemInArray} from '@angular/cdk/drag-drop';
 
@@ -119,26 +120,74 @@ export const QUESTION_TYPES_OPTIONS = [
   {value: QuestionType.VARIABLE, label: 'Variable'},
 ];
 
-export function checkValidation(questions: AppQuestion[]) {
-  return questions.map((q, i) => {
-    if (validateQuestion(q, i, questions)) {
-      return {...q, isValid: true};
-    } else {
-      return {...q, isValid: false};
-    }
-  });
+/**
+ * List-level validation, re-run on every change to the question list. A question can only reach the
+ * list through the question dialog (whose Save requires a valid form) or as an empty new question, so
+ * these checks cover what the editors can't see: basics of never-edited questions, ordering, and
+ * references to other questions.
+ */
+export function checkValidation(questions: AppQuestion[], defaultLang: string) {
+  return questions.map((q, i) => ({...q, isValid: validateQuestion(q, i, questions, defaultLang)}));
 }
 
-export function validateQuestion(question: AppQuestion, index: number, questions: AppQuestion[]) {
-  // TODO: also validate calc expressions
-  // TODO: also validate template variables
-  const t = question.conditionalLogic?.some(group => {
-    return group.some(rule => {
-        return !validateConditionalLogic(rule, index, questions);
-      }
-    )
-  });
-  return !t;
+export function validateQuestion(question: AppQuestion, index: number, questions: AppQuestion[], defaultLang: string) {
+  return hasValidBasics(question, index, questions, defaultLang)
+    && isGroupConsecutive(question, questions)
+    && referencesEarlierQuestions(question, index, questions)
+    && !question.conditionalLogic?.some(group => group.some(rule => !validateConditionalLogic(rule, index, questions)));
+}
+
+function hasValidBasics(question: AppQuestion, index: number, questions: AppQuestion[], defaultLang: string) {
+  if (!question.field_name || !IDENTIFIER_PATTERN.test(question.field_name)) return false;
+  if (questions.some((other, i) => i !== index && other.field_name === question.field_name)) return false;
+  // Variable questions are never shown to participants, so they have no label.
+  return question.field_type === QuestionType.VARIABLE || !!question.field_label?.[defaultLang];
+}
+
+/** The app shows a group on one screen, pulling later members forward; keep the builder order identical. */
+function isGroupConsecutive(question: AppQuestion, questions: AppQuestion[]) {
+  const group = question.matrix_group_name;
+  if (!group) return true;
+  const members = questions.flatMap((q, i) => q.matrix_group_name === group ? [i] : []);
+  return members[members.length - 1] - members[0] === members.length - 1;
+}
+
+const QUESTION_PLACEHOLDER = /\[\[([^\]]*)]]/g;
+
+/** field_names this question reads: `[[name]]` placeholders in its texts (all languages) and calc arguments. */
+export function questionReferences(question: AppQuestion): string[] {
+  const texts = [question.field_label, question.section_header, question.field_note]
+    .flatMap(text => Object.values(text ?? {}));
+  const placeholders = texts.flatMap(text => [...text.matchAll(QUESTION_PLACEHOLDER)].map(match => match[1].trim()));
+  return [...placeholders, ...(question.calculation_args ?? [])];
+}
+
+function referencesEarlierQuestions(question: AppQuestion, index: number, questions: AppQuestion[]) {
+  const earlier = new Set(questions.slice(0, index).map(q => q.field_name));
+  return questionReferences(question).every(name => earlier.has(name));
+}
+
+/** Applies a field_name rename to every reference in the list: conditional logic, placeholders and calc arguments. */
+export function renameQuestionReferences(questions: AppQuestion[], oldName: string, newName: string): AppQuestion[] {
+  if (!oldName || oldName === newName) return questions;
+  const placeholder = new RegExp(`\\[\\[\\s*${escapeRegExp(oldName)}\\s*]]`, 'g');
+  const renameText = (text?: Record<string, string>) => text && Object.fromEntries(
+    Object.entries(text).map(([lang, value]) => [lang, value.replace(placeholder, `[[${newName}]]`)])
+  );
+  return questions.map(q => ({
+    ...q,
+    field_label: renameText(q.field_label)!,
+    section_header: renameText(q.section_header),
+    field_note: renameText(q.field_note),
+    calculation_args: q.calculation_args?.map(arg => arg === oldName ? newName : arg),
+    conditionalLogic: q.conditionalLogic?.map(group =>
+      group.map(rule => rule.operand === oldName ? {...rule, operand: newName} : rule)
+    ),
+  }));
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 
@@ -148,6 +197,8 @@ export function validateConditionalLogic(rule: AppQuestionConditionalLogicRule, 
     return (i < questionIndex && q.field_name === rule.operand);
   });
   if (!matchedQuestion) return false;
+  // "is empty" / "is not empty" test the answer itself and have no value to check.
+  if (rule.operator === 'isEmpty' || rule.operator === 'isNotEmpty') return true;
 
   if (matchedQuestion.field_type === 'radio' || matchedQuestion.field_type === 'range' || matchedQuestion.field_type === 'checkbox') {
     const matchedChoice = matchedQuestion.select_choices_or_calculations?.find((choice) => choice.code === rule.value)
@@ -194,3 +245,19 @@ export function moveItemInFormArray<T>(
   });
 }
 
+/**
+ * Date answers and date rule values are stored as epoch ms of UTC midnight of the chosen calendar day,
+ * so a date means the same day in every timezone (same as test-questionnaire-app's date input).
+ */
+export function toUtcDateValue(date: Date): string {
+  return `${Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())}`;
+}
+
+/** The calendar day of a stored date value, as a local Date for date pickers. */
+export function fromUtcDateValue(value: string | undefined | null): Date | null {
+  if (!value) return null;
+  const timestamp = Number(value);
+  if (Number.isNaN(timestamp)) return null;
+  const date = new Date(timestamp);
+  return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}

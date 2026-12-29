@@ -185,7 +185,10 @@
         "passwordStrength": "Password must contain one lowercase, uppercase, digit, special character, and minimum 8 characters",
         "endAfterStart": "La fin doit être après le début",
         "wholeNumber": "Doit être un nombre entier",
-        "numericQuestion": "Choisissez une question à réponses numériques pour cette méthode"
+        "numericQuestion": "Choisissez une question à réponses numériques pour cette méthode",
+        "duplicateCode": "Le code doit être unique dans cette question",
+        "selectionLimit": "Doit être un nombre entier entre 1 et le nombre de choix",
+        "minRequiresRequired": "Un minimum nécessite que la question soit obligatoire"
       }
     },
     "appConfig": {

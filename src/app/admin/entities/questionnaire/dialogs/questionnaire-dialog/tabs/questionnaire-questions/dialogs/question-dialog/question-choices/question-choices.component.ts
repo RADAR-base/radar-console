@@ -3,7 +3,7 @@ import {CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList} from '@angular/cdk/dra
 import {MatIcon} from '@angular/material/icon';
 import {MatIconButton} from '@angular/material/button';
 import {TranslatePipe} from '@ngx-translate/core';
-import {MatFormField, MatInput} from '@angular/material/input';
+import {MatError, MatFormField, MatInput} from '@angular/material/input';
 import {FieldTree, FormField} from '@angular/forms/signals';
 import {QuestionnaireStore} from '../../../../../../../services/questionnaire.store';
 import {dragDropStyles} from '../../../../../services/utils';
@@ -19,6 +19,7 @@ import {HtmlEditorComponent} from '../../../../../../../../../../shared/componen
     TranslatePipe,
     CdkDrag,
     MatFormField,
+    MatError,
     MatInput,
     CdkDragHandle,
     FormField,

@@ -74,6 +74,9 @@
       <div>
         <mat-form-field class='small-input' appearance='outline' subscriptSizing="dynamic">
           <input matInput [formField]="choice.code">
+          @if (choice.code().invalid()) {
+            <mat-error>{{ choice.code().errors()[0].message | translate }}</mat-error>
+          }
         </mat-form-field>
       </div>
       <app-html-editor [formField]="choice.label[language]" [label]="null" />

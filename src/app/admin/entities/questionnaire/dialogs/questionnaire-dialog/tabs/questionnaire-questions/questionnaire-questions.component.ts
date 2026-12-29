@@ -81,7 +81,7 @@ export class QuestionnaireQuestionsComponent {
 
   private updateQuestionList(questions: AppQuestion[]){
     this.store.selected.update(value => {
-      const validated = checkValidation(questions);
+      const validated = checkValidation(questions, value!.defaultLanguage.code);
       return {
         ...value!,
         questions: [...validated],

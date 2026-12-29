@@ -1,11 +1,19 @@
 <section class="">
   <app-question-header [question]="question()" [language]="language()"/>
 
+  @if (minSelected() !== undefined && maxSelected() !== undefined) {
+    <p class="text-sm">{{ 'checkboxSelectBetween' | translateLang }} {{ minSelected() }} – {{ maxSelected() }}</p>
+  } @else if (minSelected() !== undefined) {
+    <p class="text-sm">{{ 'checkboxSelectAtLeast' | translateLang }} {{ minSelected() }}</p>
+  } @else if (maxSelected() !== undefined) {
+    <p class="text-sm">{{ 'checkboxSelectAtMost' | translateLang }} {{ maxSelected() }}</p>
+  }
+
   @for (item of question().select_choices_or_calculations; track item.code) {
     <p>
       <mat-checkbox class="w-full"
                     (click)="onInputChange(item.code)"
-                    [disabled]="!isEditEnabled"
+                    [disabled]="isDisabled(item.code)"
                     [checked]="previewItems()[item.code]">
         <span class="ion-text-wrap text-lg" [innerHtml]="item.label[language().code] | replacePlaceholders"></span>
       </mat-checkbox>

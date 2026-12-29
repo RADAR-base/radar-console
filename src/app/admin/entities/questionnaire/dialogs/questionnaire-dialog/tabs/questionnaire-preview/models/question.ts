@@ -25,7 +25,7 @@ export interface AppQuestion {
   editable?: boolean
 
   calculation_fn?: string;
-  calculation_args?: string;
+  calculation_args?: string[];
 }
 
 export interface SelectChoicesOrCalculations {

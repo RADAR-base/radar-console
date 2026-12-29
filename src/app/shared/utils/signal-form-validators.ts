@@ -170,6 +170,20 @@ export function validateDuplicate<TValue, TPathKind extends PathKind = PathKind.
   });
 }
 
+/** Error for a choice code that appears more than once in the same question. */
+export function duplicateCodeError(code: string, choices: {code: string}[]) {
+  if (!code || choices.filter(choice => choice.code === code).length < 2) return null;
+  return {kind: 'duplicateCode', message: 'ADMIN.SHARED.validatorError.duplicateCode'};
+}
+
+/** Error for an optional checkbox selection limit that isn't a whole number between 1 and the number of choices. */
+export function selectionLimitError(limit: string, choiceCount: number) {
+  if (!limit) return null;
+  return /^\d+$/.test(limit) && +limit >= 1 && +limit <= choiceCount
+    ? null
+    : {kind: 'selectionLimit', message: 'ADMIN.SHARED.validatorError.selectionLimit'};
+}
+
 export function validatePasswordStrength<TValue, TPathKind extends PathKind = PathKind.Root>(
   path: SchemaPath<TValue, SchemaPathRules.Supported, TPathKind>
 ): void {
