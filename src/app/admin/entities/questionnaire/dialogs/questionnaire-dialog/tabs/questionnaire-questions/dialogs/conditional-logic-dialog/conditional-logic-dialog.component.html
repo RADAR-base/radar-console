@@ -35,7 +35,7 @@
             <div class="grow flex w-full gap-2">
               <div class="w-1/3!">
                 <mat-form-field class='small-input' appearance='outline' subscriptSizing="dynamic">
-                  <mat-select [formField]="conditionalLogicRule.operand" placeholder="Select question" [compareWith]="compareQuestions">
+                  <mat-select [formField]="conditionalLogicRule.operand" [placeholder]="'ADMIN.questionnaire.dialog.question.conditionalLogic.selectQuestion' | translate" [compareWith]="compareQuestions">
                     @for (question of dialogData.questions; track question.field_name; let ind = $index) {
                       @if (ind < dialogData.selectedIndex) {
                         <mat-option [value]="question"
@@ -54,9 +54,9 @@
               @if (selectedQuestion) {
                 <div class="w-1/3!">
                   <mat-form-field class='small-input w-full! grow-0' appearance='outline' subscriptSizing="dynamic">
-                    <mat-select [formField]="conditionalLogicRule.operator" placeholder="Select operator">
+                    <mat-select [formField]="conditionalLogicRule.operator" [placeholder]="'ADMIN.questionnaire.dialog.question.conditionalLogic.selectOperator' | translate">
                       @for (type of OPERATORS[selectedQuestion.field_type]; track type) {
-                        <mat-option [value]="type.value">{{ type.name }}</mat-option>
+                        <mat-option [value]="type.value">{{ ('ADMIN.questionnaire.dialog.question.conditionalLogic.operators.' + type.value) | translate }}</mat-option>
                       }
                     </mat-select>
                   </mat-form-field>
@@ -64,7 +64,7 @@
               } @else {
                 <div class="w-1/3!">
                 <mat-form-field class='small-input' appearance='outline' subscriptSizing="dynamic">
-                  <mat-select disabled placeholder="Select operator"></mat-select>
+                  <mat-select disabled [placeholder]="'ADMIN.questionnaire.dialog.question.conditionalLogic.selectOperator' | translate"></mat-select>
                 </mat-form-field>
                 </div>
               }
@@ -80,7 +80,7 @@
                     @case (QuestionType.RADIO)
                     @case (QuestionType.RANGE) {
                       <mat-form-field class='small-input' appearance='outline' subscriptSizing="dynamic">
-                        <mat-select [formField]="conditionalLogicRule.value" placeholder="Select answer">
+                        <mat-select [formField]="conditionalLogicRule.value" [placeholder]="'ADMIN.questionnaire.dialog.question.conditionalLogic.selectAnswer' | translate">
                           @for (option of selectedQuestion.select_choices_or_calculations; track option.code) {
                             <mat-option [value]="option.code">
                               <p>[{{ option.code }}]: {{ option.label[language] }}</p>
@@ -94,7 +94,7 @@
                     @case (QuestionType.NUMBER) {
                       <div class="">
                         <mat-form-field class='small-input' appearance='outline'>
-                          <input matInput [formField]="conditionalLogicRule.value" type="number" placeholder="Enter answer">
+                          <input matInput [formField]="conditionalLogicRule.value" type="number" [placeholder]="'ADMIN.questionnaire.dialog.question.conditionalLogic.enterAnswer' | translate">
                         </mat-form-field>
                       </div>
                     }
@@ -104,14 +104,14 @@
                     @case (QuestionType.TEXT) {
                       <div class="">
                         <mat-form-field class='small-input' appearance='outline'>
-                          <input matInput [formField]="conditionalLogicRule.value" placeholder="Enter answer">
+                          <input matInput [formField]="conditionalLogicRule.value" [placeholder]="'ADMIN.questionnaire.dialog.question.conditionalLogic.enterAnswer' | translate">
                         </mat-form-field>
                       </div>
                     }
 
                     @case (QuestionType.YESNO) {
                       <mat-form-field class='small-input' appearance='outline' subscriptSizing="dynamic">
-                        <mat-select [formField]="conditionalLogicRule.value" placeholder="Select answer">
+                        <mat-select [formField]="conditionalLogicRule.value" [placeholder]="'ADMIN.questionnaire.dialog.question.conditionalLogic.selectAnswer' | translate">
                           <mat-option [value]="'1'">
                             <p>[1]: {{ `${_prefix}.yes` | translate }}</p>
                           </mat-option>
@@ -141,7 +141,7 @@
               } @else {
                 <div class="w-1/3!">
                 <mat-form-field class='small-input' appearance='outline' subscriptSizing="dynamic">
-                  <input matInput disabled type="number" placeholder="Enter answer">
+                  <input matInput disabled type="number" [placeholder]="'ADMIN.questionnaire.dialog.question.conditionalLogic.enterAnswer' | translate">
                 </mat-form-field>
                 </div>
               }

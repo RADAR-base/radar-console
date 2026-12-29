@@ -5,7 +5,7 @@
 <mat-dialog-content class="p-4!">
 
   @if (data.questionPicker) {
-    <label for="template-variable" class="text-sm">Select</label>
+    <label for="template-variable" class="text-sm">{{ 'ADMIN.questionnaire.dialog.question.picker.selectQuestion' | translate }}</label>
   <mat-form-field class='small-input' appearance='outline' subscriptSizing="fixed">
     <mat-select (selectionChange)="selectQuestion($event)">
       @for (question of questions; track $index) {
@@ -25,11 +25,11 @@
   }
 
   @if (!data.questionPicker) {
-  <label for="template-variable" class="text-sm">Select a Reserved Variable</label>
+  <label for="template-variable" class="text-sm">{{ 'ADMIN.questionnaire.dialog.question.picker.selectReservedVariable' | translate }}</label>
   <mat-form-field class='small-input' appearance='outline' subscriptSizing="fixed">
     <mat-select (selectionChange)="selectQuestion($event)">
       @for (question of RESERVED_VARIABLES; track $index) {
-        <mat-option [value]="question.value">{{ question.label }}</mat-option>
+        <mat-option [value]="question.value">{{ ('ADMIN.questionnaire.dialog.question.reservedVariables.' + question.value) | translate }}</mat-option>
       }
     </mat-select>
     <!--    <mat-error>-->

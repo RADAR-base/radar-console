@@ -8,7 +8,7 @@ import {PreviewStore} from '../services/preview.store';
 export class TranslateLangPipe implements PipeTransform {
   private store = inject(PreviewStore);
 
-  transform(key: string): string {
-    return this.store.translate(key);
+  transform(key: string, params?: Record<string, unknown>): string {
+    return this.store.translate(key, params);
   }
 }

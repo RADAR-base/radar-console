@@ -1010,9 +1010,11 @@
         "preview": "Preview",
         "interventionFlow": "Intervention Flow",
         "jsonEditor": "Advanced (JSON) Editor",
+        "dropQuestionTypeHint": "Drag a question type here to add it",
         "missingTranslationsWarning": "{{count}} text(s) are not translated. Participants using these languages will see them empty. Click again to save.",
         "incompleteTranslations": "Translations incomplete: {{count}} text(s) are not translated",
         "invalidQuestionsHidden": "{{count}} invalid question(s) hidden, as in the app",
+        "audioPreviewNotAvailable": "Audio recorder: not available in the preview",
         "saveAnyway": "Save anyway",
         "discardChanges": "Discard",
         "discardChangesWarning": "You have unsaved changes. Click Discard to throw them away.",
@@ -1051,6 +1053,8 @@
           "annotationTimerEnd": "End",
           "matrixGroupName": "Group Name",
           "questionHasConditionalLogic": "This question has conditional logic",
+          "isInactive": "Inactive: hidden from participants",
+          "questionNotFound": "Question not found",
           "questionIsInvalid": "Question is invalid",
           "questionIsValid": "Question is valid",
           "validation": "Validation",
@@ -1069,9 +1073,30 @@
             "title": "Edit Conditional Logic of Question",
             "message": "Show this question if",
             "noConditionalLogic": "There is no conditional logic, always shows this question",
+            "yes": "Yes",
+            "no": "No",
+            "isEmpty": "is empty",
+            "isNotEmpty": "is not empty",
             "and": "AND (&)",
             "or": "Or (|)",
-            "invalid": "Invalid"
+            "invalid": "Invalid",
+            "selectQuestion": "Select question",
+            "selectOperator": "Select operator",
+            "selectAnswer": "Select answer",
+            "enterAnswer": "Enter answer",
+            "operators": {
+              "equal": "Equal",
+              "notEqual": "Not equal",
+              "greaterThan": "Greater than",
+              "greaterThanOrEqual": "Greater than or equal",
+              "lessThan": "Less than",
+              "lessThanOrEqual": "Less than or equal",
+              "isEmpty": "Is empty",
+              "isNotEmpty": "Is not empty",
+              "contains": "Contains",
+              "doesNotContain": "Does not contain",
+              "matchRegexp": "Matches regex"
+            }
           },
           "notAvailable": "N/A",
           "variableWindow": "Time window",
@@ -1087,6 +1112,37 @@
             "hours": "Hours",
             "days": "Days",
             "weeks": "Weeks"
+          },
+          "picker": {
+            "selectQuestion": "Select a question",
+            "selectReservedVariable": "Select a reserved variable"
+          },
+          "variableTypes": {
+            "reserved_variables": "Reserved variable",
+            "topic": "Topic",
+            "questionnaire": "Questionnaire"
+          },
+          "variableMethods": {
+            "last": "Last",
+            "first": "First",
+            "count": "Count",
+            "avg": "Average",
+            "sum": "Sum",
+            "min": "Minimum",
+            "max": "Maximum"
+          },
+          "reservedVariables": {
+            "enrolmentDate": "Enrolment date",
+            "externalId": "External ID",
+            "projectId": "Project ID",
+            "group": "Group",
+            "login": "Login",
+            "personName": "Person name",
+            "dateOfBirth": "Date of birth",
+            "timezone": "Timezone",
+            "language": "Language",
+            "appVersion": "App version",
+            "attribute": "Attribute"
           }
         },
         "variable": {

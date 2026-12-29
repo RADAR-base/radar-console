@@ -1,22 +1,19 @@
+@let min = question().text_validation_min | replacePlaceholders;
+@let max = question().text_validation_max | replacePlaceholders;
+@let rangeKey = min && max ? 'timeBetween' : min ? 'timeGreaterThan' : max ? 'timeLessThan' : null;
 <app-question-header [question]="question()" [language]="language()"/>
 
 <mat-form-field class='small-input'
                 appearance='outline'
                 subscriptSizing="dynamic">
   <input matInput type="time" [value]="answer()?.value" required (input)="onTimeInputChange($event)" [disabled]="!isEditEnabled"/>
-  @if (question().text_validation_min && question().text_validation_max) {
-    <mat-hint>{{'timeBetween' | translateLang}} {{ question().text_validation_min | replacePlaceholders }}, {{ question().text_validation_max | replacePlaceholders }}</mat-hint>
-  }
-  @if (question().text_validation_min && !question().text_validation_max) {
-    <mat-hint>{{'timeGreaterThan' | translateLang}} {{ question().text_validation_min | replacePlaceholders }}</mat-hint>
-  }
-  @if (!question().text_validation_min && question().text_validation_max) {
-    <mat-hint>{{'timeLessThan' | translateLang}} {{ question().text_validation_max | replacePlaceholders }}</mat-hint>
+  @if (rangeKey) {
+    <mat-hint>{{ rangeKey | translateLang: {min, max} }}</mat-hint>
   }
 </mat-form-field>
 
-@if (error) {
-  <p class="text-red-700 text-sm mt-4">{{ error }}</p>
+@if (error && rangeKey) {
+  <p class="text-red-700 text-sm mt-4">{{ rangeKey | translateLang: {min, max} }}</p>
 }
 
 

@@ -1,3 +1,4 @@
+import {TranslateService} from '@ngx-translate/core';
 import {AfterViewInit, Component, ElementRef, ViewChild, input, inject} from '@angular/core';
 import {EditorState, StateField} from '@codemirror/state';
 import {EditorView, WidgetType, Decoration, DecorationSet} from '@codemirror/view';
@@ -104,6 +105,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 export class HtmlEditorComponent implements AfterViewInit {
   private readonly dialog = inject(MatDialog);
   private store = inject(QuestionnaireStore);
+  private translate = inject(TranslateService);
 
   @ViewChild('editorContainer', {static: true})
   editorContainer!: ElementRef<HTMLDivElement>;
@@ -233,6 +235,7 @@ export class HtmlEditorComponent implements AfterViewInit {
           widget: new QuestionChipWidget(
             this.questionPicker(),
             question,
+            this.translate.instant('ADMIN.questionnaire.dialog.question.questionNotFound'),
             () => {
               this.removeQuestion(from, to);
             },
@@ -304,6 +307,7 @@ class QuestionChipWidget extends WidgetType {
   constructor(
     private readonly isQuestion: boolean,
     private readonly question: AppQuestion | string,
+    private readonly notFoundLabel: string,
     private readonly onRemove: () => void,
   ) {
     super();
@@ -317,7 +321,7 @@ class QuestionChipWidget extends WidgetType {
     const missing = this.isQuestion && typeof this.question === 'string';
     if (missing) {
       chip.classList.add('cm-question-chip-missing');
-      chip.title = 'Question not found';
+      chip.title = this.notFoundLabel;
     }
     text.textContent = typeof this.question === 'string' ? `[[${this.question}]]` : `[[ ${this.question.field_name} ]]`;
 

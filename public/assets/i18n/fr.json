@@ -1010,9 +1010,11 @@
         "preview": "Preview",
         "interventionFlow": "Intervention Flow",
         "jsonEditor": "Advanced (JSON) Editor",
+        "dropQuestionTypeHint": "Faites glisser un type de question ici pour l'ajouter",
         "missingTranslationsWarning": "{{count}} texte(s) ne sont pas traduits. Les participants utilisant ces langues les verront vides. Cliquez à nouveau pour enregistrer.",
         "incompleteTranslations": "Traductions incomplètes : {{count}} texte(s) non traduit(s)",
         "invalidQuestionsHidden": "{{count}} question(s) invalide(s) masquée(s), comme dans l'application",
+        "audioPreviewNotAvailable": "Enregistreur audio : non disponible dans l'aperçu",
         "saveAnyway": "Enregistrer quand même",
         "discardChanges": "Abandonner",
         "discardChangesWarning": "Vous avez des modifications non enregistrées. Cliquez sur Abandonner pour les supprimer.",
@@ -1051,6 +1053,8 @@
           "annotationTimerEnd": "End",
           "matrixGroupName": "Group Name",
           "questionHasConditionalLogic": "This question has conditional logic",
+          "isInactive": "Inactive : masquée pour les participants",
+          "questionNotFound": "Question introuvable",
           "questionIsInvalid": "Question is invalid",
           "questionIsValid": "Question is valid",
           "validation": "Validation",
@@ -1069,9 +1073,30 @@
             "title": "Edit Conditional Logic of Question",
             "message": "Show this question if",
             "noConditionalLogic": "There is no conditional logic, always shows this question",
+            "yes": "Oui",
+            "no": "Non",
+            "isEmpty": "est vide",
+            "isNotEmpty": "n'est pas vide",
             "and": "AND (&)",
             "or": "Or (|)",
-            "invalid": "Invalid"
+            "invalid": "Invalid",
+            "selectQuestion": "Sélectionner une question",
+            "selectOperator": "Sélectionner un opérateur",
+            "selectAnswer": "Sélectionner une réponse",
+            "enterAnswer": "Saisir une réponse",
+            "operators": {
+              "equal": "Égal",
+              "notEqual": "Différent",
+              "greaterThan": "Supérieur à",
+              "greaterThanOrEqual": "Supérieur ou égal à",
+              "lessThan": "Inférieur à",
+              "lessThanOrEqual": "Inférieur ou égal à",
+              "isEmpty": "Est vide",
+              "isNotEmpty": "N'est pas vide",
+              "contains": "Contient",
+              "doesNotContain": "Ne contient pas",
+              "matchRegexp": "Correspond à la regex"
+            }
           },
           "notAvailable": "N/A",
           "variableWindow": "Fenêtre temporelle",
@@ -1087,6 +1112,37 @@
             "hours": "Heures",
             "days": "Jours",
             "weeks": "Semaines"
+          },
+          "picker": {
+            "selectQuestion": "Sélectionner une question",
+            "selectReservedVariable": "Sélectionner une variable réservée"
+          },
+          "variableTypes": {
+            "reserved_variables": "Variable réservée",
+            "topic": "Topic",
+            "questionnaire": "Questionnaire"
+          },
+          "variableMethods": {
+            "last": "Dernière",
+            "first": "Première",
+            "count": "Nombre",
+            "avg": "Moyenne",
+            "sum": "Somme",
+            "min": "Minimum",
+            "max": "Maximum"
+          },
+          "reservedVariables": {
+            "enrolmentDate": "Date d'inscription",
+            "externalId": "ID externe",
+            "projectId": "ID du projet",
+            "group": "Groupe",
+            "login": "Identifiant",
+            "personName": "Nom de la personne",
+            "dateOfBirth": "Date de naissance",
+            "timezone": "Fuseau horaire",
+            "language": "Langue",
+            "appVersion": "Version de l'application",
+            "attribute": "Attribut"
           }
         },
         "variable": {

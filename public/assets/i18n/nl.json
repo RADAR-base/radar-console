@@ -1010,9 +1010,11 @@
         "preview": "Preview",
         "interventionFlow": "Intervention Flow",
         "jsonEditor": "Advanced (JSON) Editor",
+        "dropQuestionTypeHint": "Sleep hier een vraagtype naartoe om het toe te voegen",
         "missingTranslationsWarning": "{{count}} tekst(en) zijn niet vertaald. Deelnemers die deze talen gebruiken, zien ze leeg. Klik nogmaals om op te slaan.",
         "incompleteTranslations": "Vertalingen onvolledig: {{count}} tekst(en) niet vertaald",
         "invalidQuestionsHidden": "{{count}} ongeldige vraag/vragen verborgen, zoals in de app",
+        "audioPreviewNotAvailable": "Audiorecorder: niet beschikbaar in de preview",
         "saveAnyway": "Toch opslaan",
         "discardChanges": "Verwerpen",
         "discardChangesWarning": "Je hebt niet-opgeslagen wijzigingen. Klik op Verwerpen om ze weg te gooien.",
@@ -1051,6 +1053,8 @@
           "annotationTimerEnd": "End",
           "matrixGroupName": "Group Name",
           "questionHasConditionalLogic": "This question has conditional logic",
+          "isInactive": "Inactief: verborgen voor deelnemers",
+          "questionNotFound": "Vraag niet gevonden",
           "questionIsInvalid": "Question is invalid",
           "questionIsValid": "Question is valid",
           "validation": "Validation",
@@ -1069,9 +1073,30 @@
             "title": "Edit Conditional Logic of Question",
             "message": "Show this question if",
             "noConditionalLogic": "There is no conditional logic, always shows this question",
+            "yes": "Ja",
+            "no": "Nee",
+            "isEmpty": "is leeg",
+            "isNotEmpty": "is niet leeg",
             "and": "AND (&)",
             "or": "Or (|)",
-            "invalid": "Invalid"
+            "invalid": "Invalid",
+            "selectQuestion": "Selecteer vraag",
+            "selectOperator": "Selecteer operator",
+            "selectAnswer": "Selecteer antwoord",
+            "enterAnswer": "Voer antwoord in",
+            "operators": {
+              "equal": "Gelijk aan",
+              "notEqual": "Niet gelijk aan",
+              "greaterThan": "Groter dan",
+              "greaterThanOrEqual": "Groter dan of gelijk aan",
+              "lessThan": "Kleiner dan",
+              "lessThanOrEqual": "Kleiner dan of gelijk aan",
+              "isEmpty": "Is leeg",
+              "isNotEmpty": "Is niet leeg",
+              "contains": "Bevat",
+              "doesNotContain": "Bevat niet",
+              "matchRegexp": "Komt overeen met regex"
+            }
           },
           "notAvailable": "N/A",
           "variableWindow": "Tijdvenster",
@@ -1087,6 +1112,37 @@
             "hours": "Uren",
             "days": "Dagen",
             "weeks": "Weken"
+          },
+          "picker": {
+            "selectQuestion": "Selecteer een vraag",
+            "selectReservedVariable": "Selecteer een gereserveerde variabele"
+          },
+          "variableTypes": {
+            "reserved_variables": "Gereserveerde variabele",
+            "topic": "Topic",
+            "questionnaire": "Vragenlijst"
+          },
+          "variableMethods": {
+            "last": "Laatste",
+            "first": "Eerste",
+            "count": "Aantal",
+            "avg": "Gemiddelde",
+            "sum": "Som",
+            "min": "Minimum",
+            "max": "Maximum"
+          },
+          "reservedVariables": {
+            "enrolmentDate": "Inschrijfdatum",
+            "externalId": "Externe ID",
+            "projectId": "Project-ID",
+            "group": "Groep",
+            "login": "Login",
+            "personName": "Naam",
+            "dateOfBirth": "Geboortedatum",
+            "timezone": "Tijdzone",
+            "language": "Taal",
+            "appVersion": "App-versie",
+            "attribute": "Attribuut"
           }
         },
         "variable": {

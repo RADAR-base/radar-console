@@ -2,11 +2,11 @@
   <app-question-header [question]="question()" [language]="language()"/>
 
   @if (minSelected() !== undefined && maxSelected() !== undefined) {
-    <p class="text-sm">{{ 'checkboxSelectBetween' | translateLang }} {{ minSelected() }} – {{ maxSelected() }}</p>
+    <p class="text-sm">{{ 'checkboxSelectBetween' | translateLang: {min: minSelected(), max: maxSelected()} }}</p>
   } @else if (minSelected() !== undefined) {
-    <p class="text-sm">{{ 'checkboxSelectAtLeast' | translateLang }} {{ minSelected() }}</p>
+    <p class="text-sm">{{ 'checkboxSelectAtLeast' | translateLang: {min: minSelected()} }}</p>
   } @else if (maxSelected() !== undefined) {
-    <p class="text-sm">{{ 'checkboxSelectAtMost' | translateLang }} {{ maxSelected() }}</p>
+    <p class="text-sm">{{ 'checkboxSelectAtMost' | translateLang: {max: maxSelected()} }}</p>
   }
 
   @for (item of question().select_choices_or_calculations; track item.code) {

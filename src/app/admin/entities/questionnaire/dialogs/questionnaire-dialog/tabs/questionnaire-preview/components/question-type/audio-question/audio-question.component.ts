@@ -1,3 +1,4 @@
+import {TranslatePipe} from '@ngx-translate/core';
 import {
   Component,
   OnInit,
@@ -13,6 +14,7 @@ import {TranslateLangPipe} from '../../../pipes/translate-lang.pipe';
 @Component({
   selector: 'app-audio-question',
   imports: [
+    TranslatePipe,
     QuestionHeaderComponent,
     TranslateLangPipe,
   ],

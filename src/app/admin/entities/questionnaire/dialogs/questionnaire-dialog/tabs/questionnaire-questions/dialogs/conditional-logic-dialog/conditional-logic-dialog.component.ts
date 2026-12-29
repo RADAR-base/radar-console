@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, computed, inject, output, signal,} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogContent, MatDialogRef, MatDialogTitle,} from '@angular/material/dialog';
 
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import {TagComponent} from '../../../../../../../../../shared/components/tag/tag.component';
@@ -185,6 +185,7 @@ export class ConditionalLogicDialogComponent implements AfterViewInit {
 
   private dialogRef = inject(MatDialogRef<ConditionalLogicDialogComponent>);
   protected store = inject(QuestionnaireStore);
+  private translate = inject(TranslateService);
 
   protected dialogData = inject(MAT_DIALOG_DATA) as {
     id: string;
@@ -248,7 +249,7 @@ export class ConditionalLogicDialogComponent implements AfterViewInit {
         group.map(
           rule =>
             NO_VALUE_OPERATORS.includes(rule.operator)
-              ? `[${rule.operand?.field_name}] ${rule.operator === 'isEmpty' ? 'is empty' : 'is not empty'}`
+              ? `[${rule.operand?.field_name}] ${this.translate.instant(`ADMIN.questionnaire.dialog.question.conditionalLogic.${rule.operator}`)}`
               : `[${rule.operand?.field_name}]${OPERATOR_SYMBOLS[rule.operator]}'${rule.value}'`
         ).join(' and ')
     ).join(' or ') ?? '';

@@ -45,7 +45,7 @@
       <mat-form-field class='small-input' appearance="outline" subscriptSizing="fixed">
         <mat-select [formField]='form.variable.type'>
           @for (item of VARIABLE_TYPES; track item.value) {
-            <mat-option [value]="item.value">{{ item.label }}</mat-option>
+            <mat-option [value]="item.value">{{ `${_i18nQuestion}.variableTypes.${item.value}` | translate }}</mat-option>
           }
         </mat-select>
         <mat-error>
@@ -67,7 +67,7 @@
         <mat-form-field class='small-input' appearance="outline" subscriptSizing="fixed">
           <mat-select [formField]='form.variable.reserved_var'>
             @for (item of RESERVED_VARIABLES; track item.value) {
-              <mat-option [value]="item.value">{{ item.label }}</mat-option>
+              <mat-option [value]="item.value">{{ `${_i18nQuestion}.reservedVariables.${item.value}` | translate }}</mat-option>
             }
           </mat-select>
           <mat-error>
@@ -201,7 +201,7 @@
         <mat-form-field class='small-input' appearance="outline" subscriptSizing="fixed">
           <mat-select [formField]='form.variable.method'>
             @for (item of METHODS; track item) {
-              <mat-option [value]="item.value">{{ item.label }}</mat-option>
+              <mat-option [value]="item.value">{{ `${_i18nQuestion}.variableMethods.${item.value}` | translate }}</mat-option>
             }
           </mat-select>
           <mat-error>
