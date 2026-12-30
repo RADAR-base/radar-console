@@ -26,7 +26,8 @@ import {ToolbarComponent} from '../../../questionnaire-preview/components/toolba
 import {QuestionsStore} from '../../services/questions.store';
 import {PreviewStore} from '../../../questionnaire-preview/services/preview.store';
 import {AnswerWithTimeLog} from '../../../questionnaire-preview/models/kafka';
-import {QUESTION_TYPES_OPTIONS, toCalendarDate, withLanguage} from '../../../../services/utils';
+import {QUESTION_TYPES_OPTIONS, withLanguage} from '../../../../services/utils';
+import {toCalendarDate} from '../../../../../../../../../shared/utils/calendar-date';
 import {HtmlEditorComponent} from '../../../../../../../../../shared/components/html-editor/html-editor.component';
 import {
   QuestionConditionalLogicComponent

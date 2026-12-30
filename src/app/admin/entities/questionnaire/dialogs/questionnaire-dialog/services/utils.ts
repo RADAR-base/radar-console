@@ -274,13 +274,3 @@ export function toLocalWallClock(value: string | Date | undefined): string | und
   const date = typeof value === 'string' ? parseISO(value) : value;
   return isValid(date) ? format(date, "yyyy-MM-dd'T'HH:mm:ss") : undefined;
 }
-
-/**
- * A date-question limit as a plain calendar day ("yyyy-MM-dd"), which the app's date picker reads
- * as-is. The editor's datepicker holds a Date; older limits were saved as UTC ISO text.
- */
-export function toCalendarDate(value: string | Date | undefined): string | undefined {
-  if (!value) return undefined;
-  const date = typeof value === 'string' ? parseISO(value) : value;
-  return isValid(date) ? format(date, 'yyyy-MM-dd') : undefined;
-}

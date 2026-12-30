@@ -28,6 +28,7 @@ import {MatIcon} from '@angular/material/icon';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import {LocaleService} from '../../../../../core/locale/services/locale.service';
 import {AppGroup, GroupDto} from '../../../project-group/models/group';
+import {toCalendarDate} from '../../../../../shared/utils/calendar-date';
 import {getLastSegment} from '../../../../shared/utils/route.util';
 import {
   SearchableMultiSelectComponent
@@ -186,17 +187,26 @@ export class SubjectDialogComponent implements AfterViewInit {
     this.router.navigate(['./admin/organizations', project.organization.name, 'projects', project.projectName, 'subjects'], {queryParamsHandling: 'preserve'}).then();
   }
 
+  /** Date attributes are calendar days too; see toCalendarDate. */
+  private withCalendarDates(attributes: Record<string, string>): Record<string, string> {
+    const extraFields: {name: string, type: string}[] = this.extraFields ?? [];
+    const dateFields = extraFields.filter(field => field.type === 'date').map(field => field.name);
+    return Object.fromEntries(Object.entries(attributes).map(([key, value]) =>
+      [key, dateFields.includes(key) ? toCalendarDate(value) ?? '' : value]
+    ));
+  }
+
   toCreateDtoModel(model: SubjectForm): CreateSubjectDto {
     return {
       externalLink: model.externalLink || undefined,
       externalId: model.externalId || undefined,
-      dateOfBirth: model.dateOfBirth || undefined,
+      dateOfBirth: toCalendarDate(model.dateOfBirth),
       group: model.group?.name ?? null,
       personName: model.personName || undefined,
       project: this.dialogData.project,
       sources: [],
       status: 1,
-      attributes: model.attributes
+      attributes: this.withCalendarDates(model.attributes)
     }
   }
 
@@ -206,13 +216,13 @@ export class SubjectDialogComponent implements AfterViewInit {
       login: model.login,
       externalLink: model.externalLink || undefined,
       externalId: model.externalId || undefined,
-      dateOfBirth: model.dateOfBirth || undefined,
+      dateOfBirth: toCalendarDate(model.dateOfBirth),
       group: model.group?.name ?? null,
       personName: model.personName || undefined,
       project: this.dialogData.project,
       sources: [],
       status: this.dialogData.entity?.status,
-      attributes: model.attributes
+      attributes: this.withCalendarDates(model.attributes)
     };
   }
 
