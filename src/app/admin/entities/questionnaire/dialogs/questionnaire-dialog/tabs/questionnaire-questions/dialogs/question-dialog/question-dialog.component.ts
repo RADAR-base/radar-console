@@ -15,7 +15,7 @@ import {MatButton} from '@angular/material/button';
 import {QuestionnaireStore} from '../../../../../../services/questionnaire.store';
 import {animateDialogIn, animateDialogOut} from '../../../../../../../../shared/utils/dialog.util';
 import {QuestionsStore} from '../../services/questions.store';
-import {checkValidation, renameQuestionReferences} from '../../../../services/utils';
+import {renameQuestionReferences} from '../../../../services/utils';
 import {outputToObservable} from '@angular/core/rxjs-interop';
 import {debounceTime} from 'rxjs/operators';
 import {RadioQuestionComponent} from '../../question-type/radio-question/radio-question.component';
@@ -139,12 +139,7 @@ export class QuestionDialogComponent implements OnInit, AfterViewInit {
         this._question.field_name,
         edited.field_name,
       );
-      const validated = checkValidation(questions, value!.defaultLanguage.code);
-      return {
-        ...value!,
-        questions: [...validated],
-        isQuestionsTabValid: validated.every(q => q.isValid)
-      }
+      return {...value!, questions};
     })
 
     this.close();

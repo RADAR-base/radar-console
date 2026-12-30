@@ -26,7 +26,7 @@ import {filterItems, paginateItems, sortItems} from '../../../shared/utils/store
 import {QuestionnaireService} from './questionnaire.service';
 import {QuestionnaireConfigService} from './questionnaire-config.service';
 import {IDENTIFIER_MAX_LENGTH} from '../../../../shared/utils/signal-form-validators';
-import {toLocalWallClock} from '../dialogs/questionnaire-dialog/services/utils';
+import {checkValidation, toLocalWallClock} from '../dialogs/questionnaire-dialog/services/utils';
 
 @Injectable({providedIn: 'root'})
 export class QuestionnaireStore {
@@ -39,6 +39,17 @@ export class QuestionnaireStore {
 
   readonly allItems = signal<AppQuestionnaire[]>([]);
   readonly selected = signal<AppQuestionnaire | null>(null);
+
+  /**
+   * The selected questionnaire's questions with isValid derived from the whole list. A change to one question
+   * (add, edit, move, delete, translations, default language) can break references in others, so validity is
+   * never stored while editing; it is recomputed here and written into the data on save.
+   */
+  readonly selectedQuestions = computed<AppQuestion[]>(() => {
+    const questionnaire = this.selected();
+    return questionnaire ? checkValidation(questionnaire.questions ?? [], questionnaire.defaultLanguage.code) : [];
+  });
+  readonly selectedQuestionsValid = computed(() => this.selectedQuestions().every(q => q.isValid));
   readonly total = signal<number>(0);
   readonly loading = signal(false);
   readonly error = signal<Error | null>(null);
@@ -288,7 +299,13 @@ export class QuestionnaireStore {
   splitProtocolsAndQuestionnaires(questionnaires: AppQuestionnaire[]): {protocols: ProtocolDto[], questionnaires: QuestionnaireDto[]} {
     const result: {protocols: ProtocolDto[]; questionnaires: QuestionnaireDto[]} = {protocols: [], questionnaires: []};
 
-    questionnaires.forEach(q => {
+    questionnaires.forEach(questionnaire => {
+      const validatedQuestions = checkValidation(questionnaire.questions ?? [], questionnaire.defaultLanguage.code);
+      const q: AppQuestionnaire = {
+        ...questionnaire,
+        questions: validatedQuestions,
+        isQuestionsTabValid: validatedQuestions.every(question => question.isValid),
+      };
       // Required tabs must have been completed (undefined = never opened); the others only fail when they report errors.
       const completed = (tabValid?: boolean) => tabValid === true;
       const noErrors = (tabValid?: boolean) => tabValid !== false;

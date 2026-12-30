@@ -38,9 +38,11 @@ export class QuestionnairePreviewComponent implements OnInit {
   previewStore = inject(PreviewStore);
 
   entity = this.store.selected()!;
+  /** Questions with validity derived from the current list (see QuestionnaireStore.selectedQuestions). */
+  private readonly questions = this.store.selectedQuestions();
 
   /** Questions the app skips (isValid: false), hidden here too; the template tells the author. */
-  protected readonly hiddenInvalidCount = this.entity.questions.filter(q => q.isActive && q.isValid === false).length;
+  protected readonly hiddenInvalidCount = this.questions.filter(q => q.isActive && q.isValid === false).length;
   protected questionGroups = new Map<string, AppQuestion[]>();
 
   index = signal(-1);
@@ -83,7 +85,7 @@ export class QuestionnairePreviewComponent implements OnInit {
 
   private async initQuestionnaire(): Promise<void> {
     // this.startTime = Date.now();
-    this.questionGroups = this.groupQuestionsByMatrixGroup(this.entity.questions);
+    this.questionGroups = this.groupQuestionsByMatrixGroup(this.questions);
     await this.startQuestionnaire();
   }
 

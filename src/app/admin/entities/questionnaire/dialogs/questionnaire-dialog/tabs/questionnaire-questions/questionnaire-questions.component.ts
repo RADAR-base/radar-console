@@ -9,7 +9,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {QuestionDialogComponent} from './dialogs/question-dialog/question-dialog.component';
 import {DialogMode} from '../../../../../../shared/enums/dialog';
 import {QuestionnaireStore} from '../../../../services/questionnaire.store';
-import {checkValidation, dragDropStyles, QUESTION_TYPES} from '../../services/utils';
+import {dragDropStyles, QUESTION_TYPES} from '../../services/utils';
 
 
 @Component({
@@ -79,15 +79,9 @@ export class QuestionnaireQuestionsComponent {
     this.updateQuestionList(questions);
   }
 
-  private updateQuestionList(questions: AppQuestion[]){
-    this.store.selected.update(value => {
-      const validated = checkValidation(questions, value!.defaultLanguage.code);
-      return {
-        ...value!,
-        questions: [...validated],
-        isQuestionsTabValid: validated.every(q => q.isValid)
-      }
-    });
+  // Validity is derived in the store (selectedQuestions), so it follows every change to the list.
+  private updateQuestionList(questions: AppQuestion[]) {
+    this.store.selected.update(value => ({...value!, questions}));
   }
 
   openQuestionDialog(index: number, question: AppQuestion) {
