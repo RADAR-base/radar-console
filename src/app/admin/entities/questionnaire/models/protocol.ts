@@ -3,14 +3,6 @@ import {
   QuestionTemplateVariable
 } from '../dialogs/questionnaire-dialog/tabs/questionnaire-variables/model/template-field.model';
 
-export interface ProtocolWrapperDto {
-  version?: string;
-  schemaVersion?: string;
-  name?: string;
-  healthIssues?: string[];
-  protocols: ProtocolDto[];
-}
-
 export interface ProtocolDto {
   id: string;
   //---

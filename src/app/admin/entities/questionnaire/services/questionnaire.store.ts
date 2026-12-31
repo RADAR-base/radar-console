@@ -3,14 +3,14 @@ import {
   AppQuestion,
   AppQuestionnaire,
   AppQuestionnaireLanguage,
-  AppQuestionnaireSchedule
+  AppQuestionnaireSchedule,
+  QuestionnaireSource
 } from "../models/questionnaire";
 import {firstValueFrom} from "rxjs";
-import {AppConfig} from "../../config/models/config";
+import {AppConfig, ConfigDto} from "../../config/models/config";
 import {Params} from '@angular/router';
 import {
   ProtocolDto,
-  ProtocolWrapperDto,
   QuestionDto,
   QuestionnaireDto,
   SubProtocolDto
@@ -37,7 +37,27 @@ export class QuestionnaireStore {
   private projectStore = inject(ProjectStore);
   private subjectStore = inject(SubjectStore);
 
-  readonly allItems = signal<AppQuestionnaire[]>([]);
+  /** The level being edited (project, or project + subject), remembered from the last load; saves go there too. */
+  private level: QuestionnaireLevel = {};
+  /** Questionnaires stored at this level: the only ones that are saved. */
+  private readonly ownItems = signal<AppQuestionnaire[]>([]);
+  /** Questionnaires inherited from higher levels; read-only here. */
+  private readonly inheritedItems = signal<AppQuestionnaire[]>([]);
+
+  /**
+   * What participants at this level get: inherited questionnaires, unless one of the level's own has the same
+   * name (an override), plus the level's own. Each is tagged with its source for the list.
+   */
+  readonly allItems = computed<AppQuestionnaire[]>(() => {
+    const own = this.ownItems();
+    const ownNames = new Set(own.map(q => q.name));
+    const inheritedNames = new Set(this.inheritedItems().map(q => q.name));
+    const tag = (q: AppQuestionnaire, source: QuestionnaireSource): AppQuestionnaire => ({...q, source});
+    return [
+      ...this.inheritedItems().filter(q => !ownNames.has(q.name)).map(q => tag(q, 'inherited')),
+      ...own.map(q => tag(q, inheritedNames.has(q.name) ? 'override' : 'own')),
+    ];
+  });
   readonly selected = signal<AppQuestionnaire | null>(null);
 
   /**
@@ -50,7 +70,7 @@ export class QuestionnaireStore {
     return questionnaire ? checkValidation(questionnaire.questions ?? [], questionnaire.defaultLanguage.code) : [];
   });
   readonly selectedQuestionsValid = computed(() => this.selectedQuestions().every(q => q.isValid));
-  readonly total = signal<number>(0);
+  readonly total = computed(() => this.allItems().length);
   readonly loading = signal(false);
   readonly error = signal<Error | null>(null);
 
@@ -115,27 +135,19 @@ export class QuestionnaireStore {
       subject = resolverOptions.subjectId ? subject : undefined;
     }
 
+    return this.load({projectName: project?.projectName, login: subject?.login});
+  }
+
+  private async load(level: QuestionnaireLevel): Promise<boolean> {
     this.loading.set(true);
     try {
-      const protocolConfigDtos = await firstValueFrom(this.api.getWithQuery('protocol-service', project?.projectName, subject?.login));
-      const superProtocolString = protocolConfigDtos.find(config => config.name === 'main');
-      const superProtocol = superProtocolString ? JSON.parse(superProtocolString.value) : [];
-      const protocolDtos = (superProtocol?.['protocols'] || []) as ProtocolDto[];
-
-      const questionnaireConfigDtos = await firstValueFrom(this.api.getWithQuery('questionnaire-service', project?.projectName, subject?.login));
-      const t = questionnaireConfigDtos.reduce((acc: Record<string, Record<string, QuestionDto[]>>, cur) => {
-        const name = cur.name;
-        const {base, lang} = parseName(name);
-        acc[base] = {...acc[base], [lang]: JSON.parse(cur.value)};
-        return acc;
-      }, {});
-
-      const q = protocolDtos.map(p => {
-        return this.toAppQuestionnaire(p, t[p.name])
-      })
-
-      this.allItems.set(q);
-      this.total.set(q.length);
+      const [protocolBundle, questionBundle] = await Promise.all([
+        firstValueFrom(this.api.getBundle('protocol-service', level.projectName, level.login)),
+        firstValueFrom(this.api.getBundle('questionnaire-service', level.projectName, level.login)),
+      ]);
+      this.level = level;
+      this.ownItems.set(this.toAppQuestionnaires(protocolBundle.config, questionBundle.config));
+      this.inheritedItems.set(this.toAppQuestionnaires(protocolBundle.defaults ?? [], questionBundle.defaults ?? []));
       return true;
     } catch (e) {
       this.errorHandler.handleError(e);
@@ -145,12 +157,27 @@ export class QuestionnaireStore {
     }
   }
 
-  // add/update/delete only publish a proposed list; allItems changes only after the server accepted it,
-  // so a failed save leaves nothing behind that a later save would publish.
-  async add(entity: AppQuestionnaire): Promise<boolean> {
-    return this.publish([...this.allItems(), {...entity, id: entity.id ?? crypto.randomUUID()}]);
+  /** One level's questionnaires: each protocol config with the question configs of the same level. */
+  private toAppQuestionnaires(protocolConfigs: ConfigDto[], questionConfigs: ConfigDto[]): AppQuestionnaire[] {
+    const questions = questionConfigs.reduce((acc: Record<string, Record<string, QuestionDto[]>>, config) => {
+      const {base, lang} = parseName(config.name);
+      const parsed = parseJson<QuestionDto[]>(config.value);
+      if (Array.isArray(parsed)) acc[base] = {...acc[base], [lang]: parsed};
+      return acc;
+    }, {});
+    return protocolConfigs.flatMap(config => {
+      const protocol = parseProtocol(config);
+      return protocol ? [this.toAppQuestionnaire(protocol, questions[protocol.name])] : [];
+    });
   }
 
+  // These only publish a proposed list of the level's own questionnaires; ownItems changes only after the
+  // server accepted it, so a failed save leaves nothing behind that a later save would publish.
+  async add(entity: AppQuestionnaire): Promise<boolean> {
+    return this.publish([...this.ownItems(), {...entity, id: entity.id ?? crypto.randomUUID()}]);
+  }
+
+  /** A new questionnaire of this level, also when the original is inherited. */
   async duplicate(entity: AppQuestionnaire): Promise<boolean> {
     return this.add({...entity, id: crypto.randomUUID(), name: this.copyName(entity.name)});
   }
@@ -165,50 +192,55 @@ export class QuestionnaireStore {
     }
   }
 
+  /**
+   * Saves a questionnaire at this level. For an inherited one this creates an override: a copy with the same
+   * name and id, which replaces the inherited one here (e.g. switching it off for one subject).
+   */
   async update(entity: AppQuestionnaire): Promise<boolean> {
-    return this.publish(this.allItems().map(item => item.id === entity.id ? entity : item));
+    const own = this.ownItems();
+    const exists = own.some(item => item.id === entity.id);
+    return this.publish(exists ? own.map(item => item.id === entity.id ? entity : item) : [...own, entity]);
   }
 
+  /** Starts an override of an inherited questionnaire, unchanged; see update(). */
+  async override(entity: AppQuestionnaire): Promise<boolean> {
+    return this.update(entity);
+  }
+
+  /** Removes a questionnaire of this level. For an override this resets to the inherited version. */
   async delete(entity: AppQuestionnaire): Promise<boolean> {
-    return this.publish(this.allItems().filter(item => item.id !== entity.id));
+    return this.publish(this.ownItems().filter(item => item.id !== entity.id));
   }
 
+  /** Saves `items` as the level's complete set: app-config replaces the level's configs with each request. */
   private async publish(items: AppQuestionnaire[]): Promise<boolean> {
-    const project = this.projectStore.selected() ?? undefined;
-    const subject = this.subjectStore.selected() ?? undefined;
-
+    const {projectName, login} = this.level;
+    // Questionnaires live at project or subject level only; never write the global level.
+    if (!projectName) {
+      this.error.set(new Error('Questionnaires can only be saved for a project or subject.'));
+      return false;
+    }
     const {protocols, questionnaires} = this.splitProtocolsAndQuestionnaires(items);
-    const radarProtocolWrapper: ProtocolWrapperDto = {
-      name: undefined,
-      healthIssues: [],
-      schemaVersion: undefined,
-      version: undefined,
-      protocols
-    };
-    const protocolConfigs: AppConfig[] = [{
-      name: 'main', value: JSON.stringify(radarProtocolWrapper),
-      search: ''
-    }];
 
-    const questionnaireConfigs: AppConfig[] = [];
-    questionnaires.forEach(q => {
-      const name = q.name;
-      Object.keys(q.questions).forEach(lang => {
-        questionnaireConfigs.push({search: '', name: `${name}_${lang}`, value: JSON.stringify(q.questions[lang])});
-      })
-    });
+    // One protocol-service config per questionnaire, named after it, so app-config inherits per questionnaire.
+    const protocolConfigs: AppConfig[] = protocols.map(protocol => ({
+      name: protocol.name, value: JSON.stringify(protocol), search: '',
+    }));
+    const questionnaireConfigs: AppConfig[] = questionnaires.flatMap(q =>
+      Object.entries(q.questions).map(([lang, questions]) => ({
+        name: `${q.name}_${lang}`, value: JSON.stringify(questions), search: '',
+      }))
+    );
 
     this.loading.set(true);
     this.error.set(null);
     try {
-      // Questions first: the app only loads questions for protocols listed in `main`, so if the
-      // second request fails, participants still see the previous, consistent state.
-      await firstValueFrom(this.api.publish(questionnaireConfigs, 'questionnaire-service', project?.projectName, subject?.login));
-      await firstValueFrom(this.api.publish(protocolConfigs, 'protocol-service', project?.projectName, subject?.login));
-      this.allItems.set(items);
-      this.total.set(items.length);
-      // Only a refresh: the save already succeeded, and getAll reports its own errors.
-      await this.getAll();
+      // Questions first, so a new or changed protocol never refers to questions that weren't saved.
+      await firstValueFrom(this.api.publish(questionnaireConfigs, 'questionnaire-service', projectName, login));
+      await firstValueFrom(this.api.publish(protocolConfigs, 'protocol-service', projectName, login));
+      this.ownItems.set(items);
+      // Only a refresh: the save already succeeded, and load reports its own errors.
+      await this.load(this.level);
       return true;
     } catch (e) {
       this.error.set(e as Error);
@@ -313,7 +345,7 @@ export class QuestionnaireStore {
         && noErrors(q.isCustomMessagesTabValid)
         && noErrors(q.isQuestionsTabValid)
         && (q.onDemand || (completed(q.isSchedulingTabValid) && noErrors(q.isNotificationsTabValid)));
-      const {questions, search, ...rest} = q;
+      const {questions, search, source, ...rest} = q;
       const id = q.id ?? crypto.randomUUID();
       result.protocols.push({
         ...rest,
@@ -426,6 +458,25 @@ export function countMissingTranslations(questionnaire: AppQuestionnaire): numbe
   }, 0);
 }
 
+
+interface QuestionnaireLevel {
+  projectName?: string;
+  login?: string;
+}
+
+function parseJson<T>(value: string): T | undefined {
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return undefined;
+  }
+}
+
+/** A protocol-service config's protocol, or undefined when it isn't one (e.g. an old `main` wrapper). */
+function parseProtocol(config: ConfigDto): ProtocolDto | undefined {
+  const protocol = parseJson<ProtocolDto | null>(config.value);
+  return protocol?.name === config.name ? protocol : undefined;
+}
 
 function parseName(name: string): { base: string; lang: string } {
   const m = name.match(/^(.*)_(.+)$/);

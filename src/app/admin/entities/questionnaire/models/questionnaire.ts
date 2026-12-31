@@ -2,6 +2,14 @@ import {
   QuestionTemplateVariable
 } from '../dialogs/questionnaire-dialog/tabs/questionnaire-variables/model/template-field.model';
 
+/**
+ * Where a questionnaire in the list comes from, relative to the level being edited:
+ * - own: stored at this level only;
+ * - inherited: from a higher level (e.g. the project, seen from a subject); read-only here;
+ * - override: stored at this level with the name of an inherited one, which it replaces.
+ */
+export type QuestionnaireSource = 'own' | 'inherited' | 'override';
+
 export interface AppQuestionnaire {
   id: string;
   version: string;
@@ -44,6 +52,8 @@ export interface AppQuestionnaire {
   isValid?: boolean;
   //---
   search: string;
+  /** Set by the store for the list; never saved. */
+  source?: QuestionnaireSource;
 }
 
 export interface AppQuestionnaireSchedule {

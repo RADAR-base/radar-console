@@ -62,7 +62,7 @@ const RESTORED = '<restored>';
 /** Fields that change without the user editing anything: validity flags and UI helpers. */
 const NON_CONTENT_KEYS = new Set([
   'isValid', 'isGeneralTabValid', 'isSchedulingTabValid', 'isCustomMessagesTabValid',
-  'isNotificationsTabValid', 'isQuestionsTabValid', 'isTranslationsTabValid', 'search', 'visible',
+  'isNotificationsTabValid', 'isQuestionsTabValid', 'isTranslationsTabValid', 'search', 'visible', 'source',
 ]);
 
 /**
