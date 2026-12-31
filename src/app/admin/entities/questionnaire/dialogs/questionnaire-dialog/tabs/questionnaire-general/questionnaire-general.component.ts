@@ -4,7 +4,7 @@ import {
   AppQuestionnaire, AppQuestionnaireLanguage, DEFAULT_LANGUAGE,
   ISO_LANGUAGES
 } from '../../../../models/questionnaire';
-import {form, FormField, validate} from '@angular/forms/signals';
+import {disabled, form, FormField, validate} from '@angular/forms/signals';
 import {
   identifierField,
   requiredField,
@@ -70,6 +70,8 @@ export class QuestionnaireGeneralComponent {
   protected form = form(this.model, (schema) => {
     // Minutes; the app shows it in reminder texts.
     validate(schema.estimatedCompletionTime, ({value}) => minWholeNumberError(value(), 1));
+    // An override replaces the inherited questionnaire of the same name; renaming would make it a separate one.
+    disabled(schema.name, () => this._questionnaire?.source === 'override');
     requiredField(schema.name);
     validateDuplicate(schema.name, this.store.allItems(), this._questionnaire, 'name');
     identifierField(schema.name);

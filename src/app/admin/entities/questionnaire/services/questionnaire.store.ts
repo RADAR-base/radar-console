@@ -38,7 +38,9 @@ export class QuestionnaireStore {
   private subjectStore = inject(SubjectStore);
 
   /** The level being edited (project, or project + subject), remembered from the last load; saves go there too. */
-  private level: QuestionnaireLevel = {};
+  private readonly level = signal<QuestionnaireLevel>({});
+  /** Inherited questionnaires come from the project at subject level, and from the global level at project level. */
+  readonly atSubjectLevel = computed(() => !!this.level().login);
   /** Questionnaires stored at this level: the only ones that are saved. */
   private readonly ownItems = signal<AppQuestionnaire[]>([]);
   /** Questionnaires inherited from higher levels; read-only here. */
@@ -145,7 +147,7 @@ export class QuestionnaireStore {
         firstValueFrom(this.api.getBundle('protocol-service', level.projectName, level.login)),
         firstValueFrom(this.api.getBundle('questionnaire-service', level.projectName, level.login)),
       ]);
-      this.level = level;
+      this.level.set(level);
       this.ownItems.set(this.toAppQuestionnaires(protocolBundle.config, questionBundle.config));
       this.inheritedItems.set(this.toAppQuestionnaires(protocolBundle.defaults ?? [], questionBundle.defaults ?? []));
       return true;
@@ -214,7 +216,7 @@ export class QuestionnaireStore {
 
   /** Saves `items` as the level's complete set: app-config replaces the level's configs with each request. */
   private async publish(items: AppQuestionnaire[]): Promise<boolean> {
-    const {projectName, login} = this.level;
+    const {projectName, login} = this.level();
     // Questionnaires live at project or subject level only; never write the global level.
     if (!projectName) {
       this.error.set(new Error('Questionnaires can only be saved for a project or subject.'));
@@ -240,7 +242,7 @@ export class QuestionnaireStore {
       await firstValueFrom(this.api.publish(protocolConfigs, 'protocol-service', projectName, login));
       this.ownItems.set(items);
       // Only a refresh: the save already succeeded, and load reports its own errors.
-      await this.load(this.level);
+      await this.load(this.level());
       return true;
     } catch (e) {
       this.error.set(e as Error);

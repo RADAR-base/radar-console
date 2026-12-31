@@ -8,6 +8,7 @@ import {AppQuestionnaire} from "../../models/questionnaire";
 import {QuestionnaireConfigService} from '../../services/questionnaire-config.service';
 import {MatIcon} from '@angular/material/icon';
 import {QuestionnaireDialogService} from '../../services/questionnaire-dialog.service';
+import {QuestionnaireStore} from '../../services/questionnaire.store';
 
 @Component({
   selector: 'app-questionnaire-actions',
@@ -27,6 +28,7 @@ export class QuestionnaireActionsComponent {
 
   private configService = inject(QuestionnaireConfigService);
   private dialogService = inject(QuestionnaireDialogService);
+  protected store = inject(QuestionnaireStore);
 
   entity = input.required<AppQuestionnaire>();
   isExpanded = input<boolean>(true);
@@ -34,6 +36,8 @@ export class QuestionnaireActionsComponent {
   entityName = this.configService.getEntityMetadata().name;
 
   duplicate = output<void>();
+  /** Copy an inherited questionnaire to this level, where it can be edited; see QuestionnaireStore.override. */
+  override = output<void>();
 
   async onAction(mode: DialogMode) {
     await this.dialogService.openDialog(mode, this.entity());
@@ -41,5 +45,9 @@ export class QuestionnaireActionsComponent {
 
   onDuplicate() {
     this.duplicate.emit();
+  }
+
+  onOverride() {
+    this.override.emit();
   }
 }

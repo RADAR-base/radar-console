@@ -1,4 +1,10 @@
 @let _prefix = 'ADMIN.questionnaire';
+@let _source = entity().source;
+@let _inheritedLevel = store.atSubjectLevel() ? 'project' : 'global';
+<!-- Own questionnaires are only tagged at subject level, where they differ from the project's. -->
+@let _sourceLabel = _source === 'inherited' ? _inheritedLevel : _source === 'override' ? 'override'
+  : store.atSubjectLevel() ? 'subject' : null;
+@let _sourceHint = _source === 'inherited' ? `${_inheritedLevel}Hint` : _source === 'override' ? `${_inheritedLevel}OverrideHint` : null;
 
 <app-entity-table-row [gridView]="gridView()"
             [tableFields]="configService.getTableFields()"
@@ -10,17 +16,29 @@
                             *appShowIfHasRole='[{role: ROLES.SYS_ADMIN}, {role: ROLES.ORGANIZATION_ADMIN, entityName: entity().name}]'
                             [entity]="entity()"
                             [isExpanded]="true"
-                            (duplicate)="onDuplicate()"/>
+                            (duplicate)="onDuplicate()"
+                            (override)="onOverride()"/>
 </app-entity-table-row>
 <ng-template #entityTemplate let-property>
   @switch (property.name) {
     @case ('name') {
-      <button class="text-start font-bold cursor-pointer" (click)="openDialog()">
+      <button class="text-start font-bold"
+              [class.cursor-pointer]="_source !== 'inherited'"
+              [class.cursor-default]="_source === 'inherited'"
+              (click)="openDialog()">
         @if (entity().title?.[entity().defaultLanguage.code]) {
           <p>{{ entity().title![entity().defaultLanguage.code]}} </p>
         }
         <code class="text-tertiary">{{ entity()['name'] || '-' }}</code>
       </button>
+      @if (_sourceLabel) {
+        <app-tag class="w-fit"
+                 [class]="_source === 'inherited' ? 'bg-neutral-500/10 text-neutral-600 dark:text-neutral-300'
+                   : _source === 'override' ? 'bg-amber-500/10 text-amber-700' : 'bg-primary/10 text-primary dark:text-primary-dark'"
+                 [matTooltip]="_sourceHint ? (`${_prefix}.source.${_sourceHint}` | translate) : ''">
+          {{ `${_prefix}.source.${_sourceLabel}` | translate }}
+        </app-tag>
+      }
       <div class="flex items-center flex-wrap gap-2">
         <span class="text-xs font-bold text-neutral-400 uppercase">{{`${_prefix}.availableLanguages` | translate}}</span>
         <span>
@@ -76,7 +94,9 @@
       }
     }
     @case ('active') {
-      <mat-slide-toggle [disabled]="!entity().isValid" [checked]="entity().isActive" (change)="onActiveChange($event)" />
+      <!-- On an inherited questionnaire this saves an override, e.g. to switch it off for one subject. -->
+      <mat-slide-toggle [disabled]="!entity().isValid" [checked]="entity().isActive" (change)="onActiveChange($event)"
+                        [matTooltip]="_source === 'inherited' ? (`${_prefix}.source.${_inheritedLevel}ToggleHint` | translate) : ''"/>
     }
     @case ('status') {
       @if (entity().isValid) {

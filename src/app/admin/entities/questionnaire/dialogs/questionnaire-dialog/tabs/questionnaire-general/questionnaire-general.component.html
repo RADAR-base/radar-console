@@ -3,6 +3,9 @@
 <form novalidate class="grid grid-cols-2 gap-4">
   <div>
     <app-input-form-field [field]="form.name" [label]="`${_i18nEntity}.name`" [required]="true"/>
+    @if (_questionnaire?.source === 'override') {
+      <p class="-mt-4 mb-2 text-xs text-neutral-500">{{ 'ADMIN.questionnaire.source.overrideNameLocked' | translate }}</p>
+    }
 
     <app-searchable-multi-select [field]="form.languages"
                                  [label]="`${_i18nEntity}.languages`"

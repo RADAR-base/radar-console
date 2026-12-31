@@ -8,6 +8,7 @@ import {QuestionnaireActionsComponent} from '../questionnaire-actions/questionna
 import {TranslatePipe} from '@ngx-translate/core';
 import {TagComponent} from '../../../../../shared/components/tag/tag.component';
 import {MatSlideToggle, MatSlideToggleChange} from '@angular/material/slide-toggle';
+import {MatTooltip} from '@angular/material/tooltip';
 import {APP_ROLES} from '../../../../../core/auth/models/auth.model';
 import {DetailType} from '../../../../shared/enums/detail-type';
 import {QuestionnaireDialogService} from '../../services/questionnaire-dialog.service';
@@ -26,6 +27,7 @@ import {OffsetTimePipe} from '../../../../../shared/pipes/offset-time.pipe';
     TranslatePipe,
     TagComponent,
     MatSlideToggle,
+    MatTooltip,
     // JsonPipe,
     OffsetTimePipe,
   ]
@@ -46,7 +48,14 @@ export class QuestionnaireTableRowComponent {
   updated = signal(false);
 
   async openDialog() {
+    // Inherited questionnaires are read-only here; they become editable once overridden.
+    if (this.entity().source === 'inherited') return;
     await this.dialogService.openDialog(DialogMode.EDIT, this.entity());
+  }
+
+  async onOverride() {
+    const saved = await this.store.override(this.entity());
+    if (!saved) this.reportSaveError();
   }
 
   async onDuplicate() {
